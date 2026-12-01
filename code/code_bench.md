@@ -40,6 +40,7 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 | ernie-5.5-flash-preview(high) |
 | claude-haiku-5.5(xhigh) |
 | mimo-v2.6-pro(thinking) |
+| step-5(max) |
 | qwen4-max-preview(xhigh) |
 | deepseek-v4.1-flash(max) |
 | ernie-5.5-flash-preview(low) |

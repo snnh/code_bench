@@ -17,6 +17,7 @@
 | mimo-v2.6-pro(thinking) | 57.82 | 1.8元 | 1.458元 | 155k | 97.7%(9.146m) | 官方api | 无 |
 | qwen4-max-preview(xhigh) | 57.82 | -元 | 1125credits | 163k | 89.8%(17.308m) | qwen tokenplan | 无 |
 | claude-haiku-5.5(xhigh) | 57.72 | 约10元 | - | 892k | 87.4%(10.214m) | zenmux api | claudecode预设 |
+| step-5(max) | 56.71 | 12.52元 | 0.32元 | 95k | 97.9%(12.471m) | 官方api | 无 |
 | deepseek-v4.1-flash(max) | 54.23 | 1.67-3.34元 | 无 | 283k | 97.7%(20.114m) | 官方api | 无 |
 | qwen3.8-flash(max) | 52.52 | 4.98元 | 1.243元 | 261k | 98%(36.75m) | 官方api | 无 |
 | ernie-5.5-flash-preview(low) | 50.14 | 1.21元 | 0.363元 | 61k | 96.5%(7.035m) | 官方api | 无 |
