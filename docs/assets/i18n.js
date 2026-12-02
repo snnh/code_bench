@@ -282,6 +282,10 @@ const TRANSLATIONS = {
     "zh-CN": "full_v3",
     "en-US": "Full v3",
   },
+  "dataset.title.fullV31": {
+    "zh-CN": "full_v3.1",
+    "en-US": "Full v3.1",
+  },
   "dataset.title.fullV2": {
     "zh-CN": "full_v2",
     "en-US": "Full v2",

@@ -9,12 +9,12 @@
 | 基础题 · web  v2  | 30      | 复刻 React 19 + Vite 前端  基于owc1.9.9版本提交          |
 | 基础题 · 拼接(题目编写中) | 10      | 三个子项拼成端到端系统，**不限制拼接方法**（A/B/C 档系数 1.0/0.8/0.5） |
 | 基础题·python      | 30 | 用python开发一个文件分享程序                               |
-| 高阶题 · full_v3 | 100 | 3大+1小模块，开发一个coding agent |
+| 高阶题 · full_v3.1 | 100 | 3大+1小模块，开发一个coding agent |
 | 高阶题 · rust v3.3 | 100  | 一个rust后端加sqlite加静态前端(rust为绝对主要)    |
 | 高阶题 · cowork | 100 | 辅助教师办公 |
 
-* 子项明细：[core](core.html) · [server](server.html) · [web v2](web-v2.html) · [full_v3](full-v3.html) · [rust v3.3](rust-v3-3.html) · [cowork](cowork.html)
-* 历史月榜：[2026-10](monthly-2026-10.html) · [2026-09](monthly-2026-09.html)
+* 子项明细：[core](core.html) · [server](server.html) · [web v2](web-v2.html) · [full_v3.1](full-v3-1.html) · [rust v3.3](rust-v3-3.html) · [cowork](cowork.html)
+* 历史月榜：[2026-11](monthly-2026-11.html) · [2026-10](monthly-2026-10.html) · [2026-09](monthly-2026-09.html)
 * 已归档：高阶题 · full_v2（见[归档页](archive.html)）
 
 ---
@@ -35,14 +35,11 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 | hy4(high) |
 | kimi-k3.1-pro(high) |
 | qwen4-1102(xhigh) |
-| qwen-latest-series-invite-2609(xhigh) |
 | ernie-light-dt-1.0(max) |
 | ernie-5.5-flash-preview(high) |
-| claude-haiku-5.5(xhigh) |
 | mimo-v2.6-pro(thinking) |
 | step-5(max) |
-| qwen4-max-preview(xhigh) |
-| deepseek-v4.1-flash(max) |
+| claude-haiku-5.5(xhigh) |
 | ernie-5.5-flash-preview(low) |
 | minimax-m3.1-flash(max) |
 | gpt-5.6-luna(max) |
@@ -65,7 +62,7 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 * hy4按照0.25x倍率进行推算
 * 千帆tokenplan倍率约0.3x
 * 榜单默认按积分降序，缺测（`-` / `未测试`）始终排在最后；点表头可切换升降序，第三次点击恢复默认顺序
-* 各子项满分不同（core / server / web v2 各 30，full_v3 / rust v3.3 / cowork 各 100），总榜按各子项满分折算百分制后再横向比较
+* 各子项满分不同（core / server / web v2 各 30，full_v3.1 / rust v3.3 / cowork 各 100），总榜按各子项满分折算百分制后再横向比较
 * 模型具体水平请按各子项分别判断，总榜顺序只代表作者大致印象
 
 ---

@@ -2,13 +2,13 @@
   "datasets": [
     {
       "category": "code_total",
-      "reportDate": "2026-11",
+      "reportDate": "2026-12",
       "tableIndex": 0,
       "title": "月榜",
       "csv": "data/code_bench/v1.5-core.csv",
       "type": "matrix",
       "matrixColumns": [
-        "full_v3",
+        "full_v3.1",
         "rust v3.3",
         "cowork"
       ],
@@ -24,6 +24,33 @@
         "glm-ox-alpha(max)",
         "deepseek-v4-flash0731(max)"
       ]
+    },
+    {
+      "category": "code_total",
+      "reportDate": "2026-11",
+      "tableIndex": 0,
+      "title": "月榜",
+      "csv": "data/code_bench/v1.5-monthly-2026-11.csv",
+      "type": "matrix",
+      "matrixSource": "snapshot",
+      "columns": [
+        {
+          "label": "full_v3",
+          "fullScore": 100,
+          "tier": "advanced"
+        },
+        {
+          "label": "rust v3.3",
+          "fullScore": 100,
+          "tier": "advanced"
+        },
+        {
+          "label": "cowork",
+          "fullScore": 100,
+          "tier": "advanced"
+        }
+      ],
+      "disclaimerKey": "dataset.disclaimer.codeTotal"
     },
     {
       "category": "code_total",
@@ -118,8 +145,8 @@
       "category": "code_detail",
       "reportDate": "v1.5",
       "tableIndex": 3,
-      "title": "full_v3",
-      "csv": "data/code_bench/v1.5-full-v3.csv",
+      "title": "full_v3.1",
+      "csv": "data/code_bench/v1.5-full-v3.1.csv",
       "tier": "advanced",
       "fullScore": 100,
       "order": 4
