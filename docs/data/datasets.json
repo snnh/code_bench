@@ -22,7 +22,10 @@
         "deepseek-v4.1-flash-expires-on-0910(max)",
         "deepseek-v4-flash-vision-exp(max)",
         "glm-ox-alpha(max)",
-        "deepseek-v4-flash0731(max)"
+        "deepseek-v4-flash0731(max)",
+        "qwen-latest-series-invite-2609(xhigh)",
+        "qwen4-max-preview(xhigh)",
+        "deepseek-v4.1-flash(max)"
       ]
     },
     {
