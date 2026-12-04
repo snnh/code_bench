@@ -8,7 +8,7 @@
       "csv": "data/code_bench/v1.5-core.csv",
       "type": "matrix",
       "matrixColumns": [
-        "full_v3.1",
+        "full_v3.2",
         "rust v3.3",
         "cowork"
       ],
@@ -148,8 +148,8 @@
       "category": "code_detail",
       "reportDate": "v1.5",
       "tableIndex": 3,
-      "title": "full_v3.1",
-      "csv": "data/code_bench/v1.5-full-v3.1.csv",
+      "title": "full_v3.2",
+      "csv": "data/code_bench/v1.5-full-v3.2.csv",
       "tier": "advanced",
       "fullScore": 100,
       "order": 4

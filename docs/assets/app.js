@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261202-full-v31";
+} from "./i18n.js?v=20261204-full-v32";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -21,7 +21,7 @@ const DATASET_TITLE_KEYS = {
   "full": "dataset.title.full",
   "full_v2": "dataset.title.fullV2",
   "full_v3": "dataset.title.fullV3",
-  "full_v3.1": "dataset.title.fullV31",
+  "full_v3.2": "dataset.title.fullV32",
   "rust": "dataset.title.rust",
   "rust v2.1": "dataset.title.rustV21",
   "rust v3": "dataset.title.rustV3",
