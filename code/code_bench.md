@@ -31,6 +31,7 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 
 | 模型 |
 | --- |
+| minimax-m4(max) |
 | deepseek-flash-1017(max) |
 | hy4(high) |
 | kimi-k3.1-pro(high) |
