@@ -62,6 +62,7 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 * mimo订阅倍率约0.81
 * hy4按照0.25x倍率进行推算
 * 千帆tokenplan倍率约0.3x
+* mplan订阅倍率约0.4
 * 榜单默认按积分降序，缺测（`-` / `未测试`）始终排在最后；点表头可切换升降序，第三次点击恢复默认顺序
 * 各子项满分不同（core / server / web v2 各 30，full_v3.1 / rust v3.3 / cowork 各 100），总榜按各子项满分折算百分制后再横向比较
 * 模型具体水平请按各子项分别判断，总榜顺序只代表作者大致印象
