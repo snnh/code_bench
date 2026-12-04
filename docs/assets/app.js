@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261204-full-v32";
+} from "./i18n.js?v=20261205-ui-polish";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -650,6 +650,7 @@ const elements = {
   categoryNav: document.getElementById("viewTabsCategories"),
   datasetSelect: document.getElementById("datasetSelect"),
   inferenceFilter: document.getElementById("inferenceFilter"),
+  inferenceControl: document.getElementById("inferenceControl"),
   countryFilter: document.getElementById("countryFilter"),
   searchInput: document.getElementById("searchInput"),
   scoreScaleControl: document.getElementById("scoreScaleControl"),
@@ -1537,6 +1538,25 @@ function getHeaderLabel(header) {
   return label;
 }
 
+// 「模型模式」筛选仅在存在 think 列的数据集可用；不可用时整块隐藏，
+// 避免灰掉的禁用下拉继续占据控件区（矩阵视图恒无可用项）
+function setInferenceControlVisible(visible) {
+  if (elements.inferenceControl) {
+    elements.inferenceControl.hidden = !visible;
+  }
+}
+
+// 名次标记：按当前展示顺序编号，前三名加重；用于矩阵与明细表的模型列
+function createRankBadge(rank) {
+  const span = document.createElement("span");
+  span.className = "model-rank";
+  if (rank <= 3) {
+    span.classList.add("is-top");
+  }
+  span.textContent = String(rank);
+  return span;
+}
+
 // 当前数据集是否支持百分制折算：
 // - 子项榜单：datasets.json 中声明了 fullScore（如 code_bench 各子项）
 // - 总榜矩阵：子项列（code_detail）均带 fullScore
@@ -1706,6 +1726,7 @@ async function handleCategoryChange(category, options = {}) {
   state.hasModelColumn = false;
   elements.inferenceFilter.value = DEFAULT_INFERENCE_FILTER;
   elements.inferenceFilter.disabled = true;
+  setInferenceControlVisible(false);
   elements.countryFilter.value = DEFAULT_COUNTRY_FILTER;
   elements.countryFilter.disabled = true;
   state.sort = { columnIndex: null, direction: null };
@@ -1829,6 +1850,7 @@ async function loadDatasetByKey(key) {
     elements.countryFilter.disabled = false;
     elements.inferenceFilter.disabled = true;
     elements.inferenceFilter.value = DEFAULT_INFERENCE_FILTER;
+    setInferenceControlVisible(false);
     await renderMatrix();
     updateScoreScaleControl();
     return;
@@ -1853,6 +1875,7 @@ async function loadDatasetByKey(key) {
     elements.inferenceFilter.value = DEFAULT_INFERENCE_FILTER;
     elements.inferenceFilter.disabled = true;
   }
+  setInferenceControlVisible(state.hasThinkColumn);
 
   const displayHeaders =
     thinkIndex === -1 ? headers.slice() : headers.filter((_, index) => index !== thinkIndex);
@@ -2701,13 +2724,21 @@ function matrixScoreClass(score, colLabel, min, max, range) {
 }
 
 // 单个得分单元格（桌面矩阵与移动端卡片共用着色逻辑）
+// 色块改为单元格内的胶囊，单元格本身保持纸白，避免整格铺色压过数字；
+// 每列最高值额外加描边强调
 function buildMatrixScoreCell(model, col, min, max, range, modelScores) {
   const td = document.createElement("td");
   const score = modelScores.get(model)[col.label];
   const cls = matrixScoreClass(score, col.label, min, max, range);
   if (cls) {
-    td.classList.add(cls);
-    td.textContent = score;
+    const num = parseFloat(score);
+    const chip = document.createElement("span");
+    chip.className = `matrix-score ${cls}`;
+    if (Number.isFinite(num) && range > 0 && num === max) {
+      chip.classList.add("is-col-max");
+    }
+    chip.textContent = score;
+    td.appendChild(chip);
     td.title = `${col.label}: ${score}`;
     return td;
   }
@@ -2737,7 +2768,17 @@ function createMatrixTable(models, activeCols, modelScores, colStats) {
   headRow.appendChild(corner);
   colStats.forEach(({ col }, index) => {
     const th = document.createElement("th");
-    th.textContent = col.label;
+    // 列头：子项名 + 高阶徽标（label 仍作为得分索引键，不参与展示）
+    const name = document.createElement("span");
+    name.className = "matrix-th-name";
+    name.textContent = col.baseLabel || col.label;
+    th.appendChild(name);
+    if (col.tier === "advanced") {
+      const badge = document.createElement("span");
+      badge.className = "matrix-th-badge";
+      badge.textContent = t("table.matrix.advancedBadge");
+      th.appendChild(badge);
+    }
     const colIndex = index + 1;
     if (state.sort.columnIndex === colIndex) {
       th.classList.add("sorted");
@@ -2749,12 +2790,13 @@ function createMatrixTable(models, activeCols, modelScores, colStats) {
   table.appendChild(thead);
 
   const tbody = document.createElement("tbody");
-  models.forEach((model) => {
+  models.forEach((model, modelIndex) => {
     const tr = document.createElement("tr");
     const tdModel = document.createElement("td");
     tdModel.className = "matrix-model-cell";
     const modelInner = document.createElement("div");
     modelInner.className = "matrix-model-inner";
+    modelInner.appendChild(createRankBadge(modelIndex + 1));
     const logo = getModelLogoImage(model);
     modelInner.appendChild(createModelLogoSlot(logo));
     const nameSpan = document.createElement("span");
@@ -2862,6 +2904,7 @@ async function renderMatrix() {
         return {
           col: {
             label: formatMatrixColumnLabel(item.label, item.tier),
+            baseLabel: translateDatasetTitle(item.label),
             fullScore: Number(item.fullScore) || null,
             tier: item.tier === "advanced" ? "advanced" : "basic",
           },
@@ -2886,6 +2929,7 @@ async function renderMatrix() {
       const label = formatMatrixColumnLabel(ds.title, ds.tier);
       columns.push({
         label,
+        baseLabel: translateDatasetTitle(ds.title),
         csv: ds.csv,
         fullScore: Number(ds.fullScore) || null,
         tier: ds.tier === "advanced" ? "advanced" : "basic",
@@ -3091,6 +3135,7 @@ async function renderMatrix() {
   renderTableNote();
   renderTableDisclaimer();
   elements.inferenceFilter.disabled = true;
+  setInferenceControlVisible(false);
 }
 
 function renderTable() {
@@ -3157,7 +3202,7 @@ function renderTable() {
   table.appendChild(thead);
 
   const tbody = document.createElement("tbody");
-  state.filteredRows.forEach((row) => {
+  state.filteredRows.forEach((row, rowIndex) => {
     const tr = document.createElement("tr");
     const family = modelColumnIndex >= 0 ? getModelFamily(row.cells[modelColumnIndex]) : "";
     if (family) {
@@ -3178,13 +3223,14 @@ function renderTable() {
       const displayValue = cell ? formatCellForDisplay(state.headers[columnIndex], cell) : "—";
 
       if (columnIndex === modelColumnIndex) {
-        // 模型单元格：logo 槽位 + 名称横向排列（无匹配 logo 时槽位留空，保持文字对齐）
+        // 模型单元格：名次 + logo 槽位 + 名称横向排列（无匹配 logo 时槽位留空，保持文字对齐）
         const inner = document.createElement("span");
         inner.className = "model-cell-inner";
         const logo = getModelLogoImage(cell);
         if (logo) {
           td.classList.add("has-logo");
         }
+        inner.appendChild(createRankBadge(rowIndex + 1));
         inner.appendChild(createModelLogoSlot(logo));
         const name = document.createElement("span");
         name.className = "model-cell-name";

@@ -384,6 +384,11 @@ a.view-tab {
 
 /* ---------------- 控件 ---------------- */
 
+/* hidden 属性必须压过组件自身的 display，否则「不可用的控件」仍会占位显示 */
+[hidden] {
+  display: none !important;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -396,6 +401,16 @@ a.view-tab {
   flex-direction: column;
   gap: 6px;
   min-width: 200px;
+}
+
+/* 搜索框占满剩余宽度，避免占位符被截断 */
+.control.search-control {
+  flex: 1 1 240px;
+  min-width: 240px;
+}
+
+.control.search-control input[type="search"] {
+  width: 100%;
 }
 
 .control label {
@@ -510,16 +525,23 @@ a.view-tab {
 .dataset-meta.active {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
+  row-gap: 6px;
 }
 
-.dataset-meta strong {
-  font-weight: 600;
+/* 标签与取值分成两级：标签弱化、取值正常，标签与取值之间留出间隙 */
+.dataset-meta span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-right: 22px;
   color: var(--color-text);
 }
 
-.dataset-meta span {
-  margin-right: 18px;
+.dataset-meta strong {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   color: var(--color-muted);
 }
 
@@ -566,6 +588,11 @@ a.view-tab {
   overflow-wrap: anywhere;
 }
 
+/* 表格最后一行不再画线，避免与容器底边形成双线 */
+.matrix-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 .matrix-table .matrix-model-inner {
   display: flex;
   align-items: center;
@@ -580,39 +607,88 @@ a.view-tab {
   color: var(--color-muted);
 }
 
-/* 得分着色：越高越绿 -> 越低越红 */
-.matrix-table td.m-band-high {
-  background: #cfeedc;
-  color: #1c6f3d;
+/* 得分着色：越高越绿 -> 越低越红。
+   色块收敛为单元格内的胶囊（单元格本身保持纸白），数字是视觉主体；
+   文字色加深以保证在浅底上的对比度。 */
+.matrix-table .matrix-score {
+  display: inline-block;
+  min-width: 62px;
+  padding: 3px 10px;
+  border-radius: 999px;
   font-weight: 600;
+  line-height: 1.5;
 }
-.matrix-table td.m-band-mid {
-  background: #cce9e2;
-  color: #1a6e65;
+
+.matrix-table .matrix-score.m-band-high {
+  background: #e3f4ea;
+  color: #14532d;
 }
-.matrix-table td.m-band-lowmid {
-  background: #f6e4b0;
-  color: #8a6a1a;
+.matrix-table .matrix-score.m-band-mid {
+  background: #e2f1ee;
+  color: #0f5f58;
 }
-.matrix-table td.m-band-low {
-  background: #f7d4b0;
-  color: #9a4f15;
+.matrix-table .matrix-score.m-band-lowmid {
+  background: #fbf0d2;
+  color: #6b4e0c;
 }
-.matrix-table td.m-band-critical {
-  background: #f7c7c3;
-  color: #a23428;
+.matrix-table .matrix-score.m-band-low {
+  background: #fbe6d3;
+  color: #7c3a0d;
+}
+.matrix-table .matrix-score.m-band-critical {
+  background: #fbe1de;
+  color: #8f2a20;
+}
+
+/* 每列最高值：同色描边 + 加粗，便于一眼找到该子项最优 */
+.matrix-table .matrix-score.is-col-max {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
 /* 语义标记：测试中=蓝，未测试=黑（优先级高于数值着色） */
-.matrix-table td.m-band-testing,
+.matrix-table .matrix-score.m-band-testing,
 .matrix-mobile-chip.m-band-testing {
   background: #dbe8ff;
   color: #1a56c4;
 }
-.matrix-table td.m-band-untested,
+.matrix-table .matrix-score.m-band-untested,
 .matrix-mobile-chip.m-band-untested {
   background: #eceef0;
   color: #111111;
+}
+
+/* 列头：子项名 + 高阶徽标 */
+.matrix-table thead th .matrix-th-name {
+  font-weight: 600;
+}
+
+.matrix-table thead th .matrix-th-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  vertical-align: 1px;
+}
+
+/* 名次：矩阵与明细表模型列共用，弱化显示，前三名加重 */
+.model-rank {
+  flex: 0 0 auto;
+  min-width: 20px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.model-rank.is-top {
+  font-weight: 700;
+  color: var(--color-accent);
 }
 
 /* 移动端总榜卡片：每个模型一张卡，逐子项着色 */
@@ -703,7 +779,7 @@ a.view-tab {
 
 .table-container th,
 .table-container td {
-  padding: 11px 16px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: middle;
@@ -732,6 +808,16 @@ a.view-tab {
 
 .table-container td {
   font-size: 14px;
+}
+
+/* 数据单元格不换行（宽表由容器横向滚动承担）；模型列允许换行以容纳长名称 */
+.table-container td {
+  white-space: nowrap;
+}
+
+.table-container td.model-cell {
+  white-space: normal;
+  min-width: 180px;
 }
 
 .table-container tbody tr:last-child td {
@@ -1117,27 +1203,29 @@ a.view-tab {
 }
 
 /* ---------------- 数据集免责声明（表格上方，如总榜排序说明） ---------------- */
+/* 弱化为一条旁注：去掉底色与外框，只留左侧细线，避免与表格争抢注意力 */
 
 .table-disclaimer {
-  margin: 0 0 14px;
-  padding: 10px 16px;
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-accent);
-  border-radius: var(--radius);
-  background: var(--color-accent-soft);
-  font-size: 13px;
+  margin: 0 0 12px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--color-border);
+  background: none;
+  font-size: 12.5px;
   line-height: 1.7;
   color: var(--color-muted);
 }
 
 /* ---------------- 表格底部说明（档位说明） ---------------- */
+/* 同样弱化为表下脚注 */
 
 .table-note {
-  margin-top: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-panel);
+  margin-top: 10px;
+  padding: 0 2px;
+  border: none;
+  background: none;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--color-muted);
 }
 
 .table-note h3 {
@@ -1754,6 +1842,10 @@ a.view-tab {
   .control {
     min-width: 0;
     width: 100%;
+  }
+
+  .control.search-control {
+    min-width: 0;
   }
 
   .controls .control:first-child,

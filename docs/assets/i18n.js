@@ -159,7 +159,7 @@ const TRANSLATIONS = {
   },
   "controls.search.placeholder": {
     "zh-CN": "按模型或字段关键字过滤",
-    "en-US": "Filter by model or column keywords",
+    "en-US": "Filter models or columns",
   },
   "placeholders.loadingError": {
     "zh-CN": "加载数据失败，请稍后重试。",
@@ -473,6 +473,10 @@ const TRANSLATIONS = {
   "table.matrix.advancedLabel": {
     "zh-CN": "{{title}}(高阶)",
     "en-US": "{{title}} (Advanced)",
+  },
+  "table.matrix.advancedBadge": {
+    "zh-CN": "高阶",
+    "en-US": "Adv",
   },
   "table.header.changeSinceLast": {
     "zh-CN": "较上次变更",
