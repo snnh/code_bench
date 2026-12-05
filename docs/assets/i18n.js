@@ -1118,21 +1118,9 @@ const TRANSLATIONS = {
     "zh-CN": "{{models}} 个模型 · {{items}} 个子项",
     "en-US": "{{models}} models · {{items}} sub-items",
   },
-  "share.section.metrics": {
-    "zh-CN": "成本与 token（各子项合计）",
-    "en-US": "Cost & tokens (sum of sub-items)",
-  },
-  "share.metric.cost": {
-    "zh-CN": "成本",
-    "en-US": "Cost",
-  },
-  "share.metric.outputTokens": {
-    "zh-CN": "输出token",
-    "en-US": "Output tokens",
-  },
-  "share.metric.tokens": {
-    "zh-CN": "token(不含缓存)",
-    "en-US": "Tokens (excl. cache)",
+  "share.compare.statsHint": {
+    "zh-CN": "第二行为该子项的成本 · 输出token（逐子项统计，不含缓存命中）",
+    "en-US": "Second line: cost · output tokens for that sub-item (per sub-item, cache hits excluded)",
   },
   "share.title.board": {
     "zh-CN": "榜单卡 · {{dataset}}",

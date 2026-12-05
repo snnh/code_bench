@@ -6,11 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261207-share-cards";
-import { createOverlay } from "./overlay.js?v=20261207-share-cards";
-import { createScoreDetail } from "./score-detail.js?v=20261207-share-cards";
-import { createModelCompare } from "./model-compare.js?v=20261207-share-cards";
-import { createShareCard } from "./share-card.js?v=20261207-share-cards";
+} from "./i18n.js?v=20261207-compare-stats";
+import { createOverlay } from "./overlay.js?v=20261207-compare-stats";
+import { createScoreDetail } from "./score-detail.js?v=20261207-compare-stats";
+import { createModelCompare } from "./model-compare.js?v=20261207-compare-stats";
+import { createShareCard } from "./share-card.js?v=20261207-compare-stats";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",

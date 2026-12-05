@@ -2,7 +2,7 @@
 // 面板包含「各子项得分」（总榜跨子项；当前为矩阵时取矩阵实际列）与「当前数据集」两张表，
 // 以及一张按子项分组的百分制条形图。
 
-import { createOverlayButton } from "./overlay.js?v=20261207-share-cards";
+import { createOverlayButton } from "./overlay.js?v=20261207-compare-stats";
 
 const MAX_MODELS = 4;
 const MODEL_HEADER_CANDIDATES = ["模型", "Model", "方案", "最佳方案"];
@@ -10,7 +10,6 @@ const SCORE_HEADER_CANDIDATES = ["积分", "总积分", "最终积分"];
 const META_HEADER_PATTERNS = [/成本/, /token/i, /缓存/];
 const COST_HEADER_PATTERN = /^成本/;
 const TOKEN_HEADER_PATTERN = /token/i;
-const OUTPUT_TOKEN_PATTERN = /输出\s*token/i;
 const SERIES_COLORS = ["#1f4e79", "#9e3b32", "#3a6b4f", "#8a6d1f"];
 
 // 成本可能是区间（如「3.28-6.56元」），与象限图口径一致取区间下界
@@ -211,17 +210,25 @@ export function createModelCompare(ctx) {
       if (!value || isMissingCell(value)) return;
       if (!stats.cost && COST_HEADER_PATTERN.test(header)) {
         const numeric = parseCostText(value);
-        if (Number.isFinite(numeric)) stats.cost = { raw: value, numeric, header };
+        if (Number.isFinite(numeric)) {
+          stats.cost = {
+            raw: value,
+            numeric,
+            header,
+            display: formatCellForDisplay(header, value),
+          };
+        }
         return;
       }
       if (!stats.tokens && TOKEN_HEADER_PATTERN.test(header)) {
         const numeric = parseTokenText(value);
         if (Number.isFinite(numeric)) {
+          // 输出 token 本身就是不含缓存命中的量，跨子项不再区分口径
           stats.tokens = {
             raw: value,
             numeric,
             header,
-            kind: OUTPUT_TOKEN_PATTERN.test(header) ? "output" : "tokens",
+            display: formatCellForDisplay(header, value),
           };
         }
       }

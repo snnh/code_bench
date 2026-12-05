@@ -2,7 +2,7 @@
 // 卡片固定使用浅色「纸感」配色，便于直接贴到社交平台；数据分别来自
 // compare.collectItems（模型对比）与当前数据集（榜单，含搜索/国家筛选后的顺序）。
 
-import { createOverlayButton } from "./overlay.js?v=20261207-share-cards";
+import { createOverlayButton } from "./overlay.js?v=20261207-compare-stats";
 
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 675;
@@ -186,18 +186,6 @@ export function createShareCard(ctx) {
     return Number.isFinite(value) ? `${value.toFixed(1)}%` : "—";
   }
 
-  // token 合计：按 k / m 紧凑显示（与榜单里的写法一致）
-  function formatTokens(value) {
-    if (!Number.isFinite(value)) return "—";
-    if (value >= 1e6) return `${(value / 1e6).toFixed(2).replace(/\.?0+$/, "")}m`;
-    if (value >= 1e3) return `${Math.round(value / 1e3)}k`;
-    return String(Math.round(value));
-  }
-
-  function formatCost(value) {
-    return Number.isFinite(value) ? `${value.toFixed(2)} 元` : "—";
-  }
-
   function datasetSubtitle() {
     const dataset = currentDataset();
     if (!dataset) return "code_bench";
@@ -225,70 +213,18 @@ export function createShareCard(ctx) {
     return { canvas, context };
   }
 
-  // ---------------- 成本 / token 数据 ----------------
+  // ---------------- 成本 / 输出 token ----------------
 
-  // 把各子项的成本与 token 按模型求和（缺失子项不计，区间成本取下界）
-  function aggregateStats(models, items) {
-    const result = new Map();
-    models.forEach((model) => {
-      const costs = [];
-      const tokenGroups = new Map();
-      items.forEach((item) => {
-        const stats = item.values?.[model]?.stats;
-        if (!stats) return;
-        if (stats.cost && Number.isFinite(stats.cost.numeric)) costs.push(stats.cost);
-        const tokens = stats.tokens;
-        if (tokens && Number.isFinite(tokens.numeric)) {
-          const kind = tokens.kind === "output" ? "output" : "tokens";
-          if (!tokenGroups.has(kind)) tokenGroups.set(kind, []);
-          tokenGroups.get(kind).push(tokens);
-        }
-      });
-      result.set(model, {
-        cost: costs.length ? costs.reduce((sum, item) => sum + item.numeric, 0) : null,
-        costCount: costs.length,
-        tokens: Array.from(tokenGroups.entries()).map(([kind, list]) => ({
-          kind,
-          total: list.reduce((sum, item) => sum + item.numeric, 0),
-          count: list.length,
-        })),
-      });
-    });
-    return result;
-  }
-
-  // 对比卡的指标行：成本一行 + token（按口径分组，通常只有一行）
-  function buildMetricRows(models, items) {
-    const stats = aggregateStats(models, items);
-    const rows = [];
-    if (models.some((model) => Number.isFinite(stats.get(model)?.cost))) {
-      rows.push({
-        label: t("share.metric.cost"),
-        values: models.map((model) => formatCost(stats.get(model)?.cost)),
-      });
-    }
-    // token 口径可能跨子项不一致（输出token / token(不算缓存)），只保留覆盖最多的那一种，
-    // 避免同一张卡片里并排出现两种口径的数字
-    const kinds = [];
-    models.forEach((model) => {
-      (stats.get(model)?.tokens || []).forEach((entry) => {
-        const found = kinds.find((item) => item.kind === entry.kind);
-        if (found) found.coverage += entry.count;
-        else kinds.push({ kind: entry.kind, coverage: entry.count });
-      });
-    });
-    const chosen = kinds.sort((a, b) => b.coverage - a.coverage)[0];
-    if (chosen) {
-      rows.push({
-        label:
-          chosen.kind === "output" ? t("share.metric.outputTokens") : t("share.metric.tokens"),
-        values: models.map((model) => {
-          const entry = (stats.get(model)?.tokens || []).find((item) => item.kind === chosen.kind);
-          return entry ? formatTokens(entry.total) : "—";
-        }),
-      });
-    }
-    return rows;
+  // 单个子项、单个模型的一行数据：「成本 · 输出token」（原始写法优先，缺失显示 —）
+  function statsText(entry) {
+    const stats = entry?.stats;
+    if (!stats) return "";
+    const parts = [];
+    const cost = stats.cost?.display || stats.cost?.raw;
+    const tokens = stats.tokens?.display || stats.tokens?.raw;
+    if (cost) parts.push(cost);
+    if (tokens) parts.push(tokens);
+    return parts.join(" · ");
   }
 
   // ---------------- 单模型成绩卡 ----------------
@@ -453,28 +389,22 @@ export function createShareCard(ctx) {
 
     drawRule(context, 204);
 
-    // 指标区（成本 / token 合计）先定位，剩下的纵向空间留给子项成绩
-    const metricRows = buildMetricRows(models, items);
-    const metricRowHeight = 25;
-    const metricBottom = CARD_HEIGHT - 78 - 10;
-    const metricTop = metricBottom - metricRows.length * metricRowHeight;
-    const metricRuleY = metricTop - 26;
-    const subBottom = metricRows.length ? metricRuleY - 8 : metricBottom;
-
     const areaTop = 214;
-    const areaHeight = Math.max(80, subBottom - areaTop);
-    // 子项过多时截断（按 38px 最小行距估算），避免行压到成本/token 区
-    const maxVisible = Math.max(1, Math.floor(areaHeight / 38));
+    const areaBottom = CARD_HEIGHT - 78 - 34;
+    // 子项过多时按最小行距截断，避免压到页脚
+    const maxVisible = Math.max(1, Math.floor((areaBottom - areaTop) / 32));
     const rows = items.slice(0, maxVisible);
-    // 行高优先铺满可用高度：子项少时表格更舒展，子项多时自动压缩
-    const rowHeight = Math.min(96, Math.max(34, Math.floor(areaHeight / rows.length)));
-    const startY = areaTop + Math.max(0, (areaHeight - rows.length * rowHeight) / 2);
+    // 行高均分可用高度：子项少时表格更舒展，子项多时自动压缩
+    const rowHeight = (areaBottom - areaTop) / rows.length;
+    const rich = rowHeight >= 60;
+    const contentHeight = rich ? 54 : 38;
+    const startY = areaTop;
 
     rows.forEach((item, index) => {
       const y = startY + index * rowHeight;
-      const contentHeight = 42;
       const offset = Math.max(0, (rowHeight - contentHeight) / 2);
-      const valueBaseline = y + offset + 20;
+      const valueBaseline = y + offset + (rich ? 21 : 19);
+      const statsBaseline = y + offset + (rich ? 47 : 35);
 
       const labelTextWidth = drawText(context, item.title, PADDING, valueBaseline, {
         size: 17.5,
@@ -525,16 +455,30 @@ export function createShareCard(ctx) {
             color: hasScore ? COLORS.text : COLORS.muted,
           }
         );
-        drawBar(
-          context,
-          x + 8,
-          valueBaseline + 7,
-          colWidth - 20,
-          5,
-          ratio,
-          SERIES[modelIndex % SERIES.length],
-          isBest ? 1 : 0.42
-        );
+
+        if (rich) {
+          drawBar(
+            context,
+            x + 8,
+            valueBaseline + 9,
+            colWidth - 20,
+            4,
+            ratio,
+            SERIES[modelIndex % SERIES.length],
+            isBest ? 1 : 0.42
+          );
+        }
+
+        // 该子项自己的成本 / 输出token（不跨子项合计）；无数据时不画第二行
+        const subStats = statsText(entry);
+        if (subStats) {
+          drawText(context, subStats, x + colWidth - 10, statsBaseline, {
+            size: 12,
+            align: "right",
+            color: COLORS.muted,
+            maxWidth: colWidth - 16,
+          });
+        }
       });
 
       // 行分隔线（booktabs 风格：只用细横线，给多行数据呼吸节奏）
@@ -544,35 +488,27 @@ export function createShareCard(ctx) {
       }
     });
 
+    // 口径说明 + 截断提示（同一行，左说明右提示；快照列没有子项 CSV 时不显示说明）
+    const hasSubStats = rows.some((item) =>
+      models.some((model) => {
+        const stats = item.values[model]?.stats;
+        return Boolean(stats && (stats.cost || stats.tokens));
+      })
+    );
+    if (hasSubStats) {
+      drawText(context, t("share.compare.statsHint"), PADDING, CARD_HEIGHT - 84, {
+        size: 11.5,
+        color: COLORS.muted,
+      });
+    }
     if (items.length > rows.length) {
       drawText(
         context,
         t("share.moreItems", { count: items.length - rows.length }),
-        PADDING,
-        subBottom - 2,
-        { size: 12, color: COLORS.muted }
+        RIGHT,
+        CARD_HEIGHT - 84,
+        { size: 11.5, align: "right", color: COLORS.muted }
       );
-    }
-
-    if (metricRows.length) {
-      drawRule(context, metricRuleY);
-      drawText(context, t("share.section.metrics"), PADDING, metricTop - 8, {
-        size: 12,
-        weight: 600,
-        color: COLORS.muted,
-      });
-      metricRows.forEach((row, rowIndex) => {
-        const baseline = metricTop + rowIndex * metricRowHeight + 18;
-        drawText(context, row.label, PADDING, baseline, { size: 13.5, color: COLORS.muted });
-        models.forEach((model, modelIndex) => {
-          const x = colLeft + modelIndex * colWidth;
-          drawText(context, row.values[modelIndex], x + colWidth - 10, baseline, {
-            size: 15.5,
-            weight: 500,
-            align: "right",
-          });
-        });
-      });
     }
 
     drawFooter(context);
