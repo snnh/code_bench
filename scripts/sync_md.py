@@ -46,11 +46,11 @@ SYNC_CONFIG = {
                 {"href": "ocr_bench.html", "label": "OCR 说明"},
                 {"href": "archive.html", "label": "归档"},
             ],
-            "tip": "本页为 code_bench v1.5 总说明与实时排行；子项明细见 "
-                   "<a href=\"core.html\">core</a> / <a href=\"server.html\">server</a> / "
-                   "<a href=\"web-v2.html\">web v2</a> / <a href=\"full-v3-2.html\">full_v3.2</a> / "
-                   "<a href=\"rust-v3-3.html\">rust v3.3</a>，历史月榜见 "
-                   "<a href=\"monthly-2026-11.html\">2026-11</a>、<a href=\"monthly-2026-10.html\">2026-10</a>、<a href=\"monthly-2026-09.html\">2026-09</a>；榜单数据可在"
+            "tip": "本页为 code_bench v1.5 总说明与实时排行；现行子项明细见 "
+                   "<a href=\"full-v3-2.html\">full_v3.2</a> / <a href=\"rust-v3-3.html\">rust v3.3</a> / "
+                   "<a href=\"cowork.html\">cowork</a>，历史月榜见 "
+                   "<a href=\"monthly-2026-11.html\">2026-11</a>、<a href=\"monthly-2026-10.html\">2026-10</a>、<a href=\"monthly-2026-09.html\">2026-09</a>，"
+                   "已归档子项（core / server / web v2 等）见<a href=\"archive.html\">归档</a>；榜单数据可在"
                    "<a href=\"./\">榜单查询</a> 中交互查看。",
         },
         "csvs": {
@@ -65,78 +65,6 @@ SYNC_CONFIG = {
         "notes": {
             "label": "code_bench v1.5",
             "sections": ["分析", "声明", "致谢"],
-        },
-    },
-    "code/core.md": {
-        "doc_page": "docs/core.html",
-        "page": {
-            "title": "code_bench 明细｜core",
-            "h1": "code_bench · core",
-            "subtitle": "基础题 · core（满分 30）",
-            "description": "code_bench core 子项题目与榜单。",
-            "nav": [
-                {"href": "./", "label": "榜单"},
-                {"href": "bench.html", "label": "说明", "active": True},
-                {"href": "ocr_bench.html", "label": "OCR 说明"},
-                {"href": "archive.html", "label": "归档"},
-            ],
-            "tip": "本页为 core 子项明细；实时总榜见<a href=\"./\">榜单查询</a>，总说明见<a href=\"bench.html\">说明</a>。",
-        },
-        "csvs": {
-            ("榜单", None): "docs/data/code_bench/v1.5-core.csv",
-        },
-        "expected_headers": {
-            "docs/data/code_bench/v1.5-core.csv": [
-                "模型", "积分", "成本(折算API价格)", "token(不算缓存)", "缓存",
-            ],
-        },
-    },
-    "code/server.md": {
-        "doc_page": "docs/server.html",
-        "page": {
-            "title": "code_bench 明细｜server",
-            "h1": "code_bench · server",
-            "subtitle": "基础题 · server（满分 30）",
-            "description": "code_bench server 子项题目与榜单。",
-            "nav": [
-                {"href": "./", "label": "榜单"},
-                {"href": "bench.html", "label": "说明", "active": True},
-                {"href": "ocr_bench.html", "label": "OCR 说明"},
-                {"href": "archive.html", "label": "归档"},
-            ],
-            "tip": "本页为 server 子项明细；实时总榜见<a href=\"./\">榜单查询</a>，总说明见<a href=\"bench.html\">说明</a>。",
-        },
-        "csvs": {
-            ("榜单", None): "docs/data/code_bench/v1.5-server.csv",
-        },
-        "expected_headers": {
-            "docs/data/code_bench/v1.5-server.csv": [
-                "模型", "积分", "成本(折算API价格)", "token(不算缓存)", "缓存",
-            ],
-        },
-    },
-    "code/web-v2.md": {
-        "doc_page": "docs/web-v2.html",
-        "page": {
-            "title": "code_bench 明细｜web v2",
-            "h1": "code_bench · web v2",
-            "subtitle": "基础题 · web v2（满分 30）",
-            "description": "code_bench web v2 子项题目与榜单。",
-            "nav": [
-                {"href": "./", "label": "榜单"},
-                {"href": "bench.html", "label": "说明", "active": True},
-                {"href": "ocr_bench.html", "label": "OCR 说明"},
-                {"href": "archive.html", "label": "归档"},
-            ],
-            "tip": "本页为 web v2 子项明细；实时总榜见<a href=\"./\">榜单查询</a>，总说明见<a href=\"bench.html\">说明</a>。",
-        },
-        "csvs": {
-            ("榜单", None): "docs/data/code_bench/v1.5-web.csv",
-        },
-        "expected_headers": {
-            "docs/data/code_bench/v1.5-web.csv": [
-                "模型", "积分", "成本(折算API价格)", "输出token", "缓存", "接入方式", "备注",
-            ],
         },
     },
     "code/full-v3-2.md": {
@@ -286,24 +214,27 @@ SYNC_CONFIG = {
     "code/code_bench_archive.md": {
         "doc_page": "docs/archive.html",
         "page": {
-            "title": "code_bench 归档｜rust / full_v2 题目",
+            "title": "code_bench 归档｜已归档子项题目与榜单",
             "h1": "code_bench 归档",
             "subtitle": "已归档题目与榜单",
-            "description": "code_bench 已归档的 rust 高阶题（v1 / v2.1）、full_v2 与旧版 web 题目说明与榜单。",
+            "description": "code_bench 已归档的 rust 高阶题（v1 / v2.1）、full_v2、基础题 core / server / web v2 与旧版 web 题目说明与榜单。",
             "nav": [
                 {"href": "./", "label": "榜单"},
                 {"href": "bench.html", "label": "说明"},
                 {"href": "ocr_bench.html", "label": "OCR 说明"},
                 {"href": "archive.html", "label": "归档", "active": True},
             ],
-            "tip": "本页为 code_bench 已归档的 rust（v1 / v2.1）、full_v2 与旧版 web 题目与榜单；榜单数据可在"
-                   "<a href=\"./\">榜单查询</a> 中交互查看。",
+            "tip": "本页为 code_bench 已归档的 rust（v1 / v2.1）、full_v2、基础题 core / server / web v2 与旧版 web 题目与榜单；"
+                   "这些子项同时以「归档」类别登记在<a href=\"./\">榜单查询</a> 的数据集中，可按数据集交互查看。",
         },
         "csvs": {
             ("高阶题 · rust（已归档）", "rust 榜单"): "docs/data/code_bench/archive-rust.csv",
             ("高阶题 · rust v2.1（已归档）", "rust v2.1 榜单"): "docs/data/code_bench/archive-rust-v2.1.csv",
             ("高阶题 · full_v2（已归档）", "full_v2 榜单"): "docs/data/code_bench/archive-full-v2.csv",
-            ("基础题 · web（已归档）", "web 榜单"): "docs/data/code_bench/archive-web.csv",
+            ("基础题 · web（旧版，已归档）", "web 榜单"): "docs/data/code_bench/archive-web.csv",
+            ("基础题 · core（已归档）", "core 榜单"): "docs/data/code_bench/archive-core.csv",
+            ("基础题 · server（已归档）", "server 榜单"): "docs/data/code_bench/archive-server.csv",
+            ("基础题 · web v2（已归档）", "web v2 榜单"): "docs/data/code_bench/archive-web-v2.csv",
         },
         "expected_headers": {
             "docs/data/code_bench/archive-rust.csv": [
@@ -317,6 +248,15 @@ SYNC_CONFIG = {
             ],
             "docs/data/code_bench/archive-web.csv": [
                 "模型", "积分", "成本", "token", "缓存",
+            ],
+            "docs/data/code_bench/archive-core.csv": [
+                "模型", "积分", "成本(折算API价格)", "token(不算缓存)", "缓存",
+            ],
+            "docs/data/code_bench/archive-server.csv": [
+                "模型", "积分", "成本(折算API价格)", "token(不算缓存)", "缓存",
+            ],
+            "docs/data/code_bench/archive-web-v2.csv": [
+                "模型", "积分", "成本(折算API价格)", "输出token", "缓存", "接入方式", "备注",
             ],
         },
     },

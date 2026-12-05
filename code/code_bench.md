@@ -4,18 +4,17 @@
 
 | 题目              | 满分      | 内容                                             |
 | --------------- | ------- | ---------------------------------------------- |
-| 基础题 · core      | 30      | 复刻 C11 执行器 `owc-exec`（stdio JSON-RPC 2.0）      |
-| 基础题 · server    | 30      | 复刻 Node 20+ 服务层（HTTP/WS API + agent 循环）        |
-| 基础题 · web  v2  | 30      | 复刻 React 19 + Vite 前端  基于owc1.9.9版本提交          |
 | 基础题 · 拼接(题目编写中) | 10      | 三个子项拼成端到端系统，**不限制拼接方法**（A/B/C 档系数 1.0/0.8/0.5） |
 | 基础题·python      | 30 | 用python开发一个文件分享程序                               |
 | 高阶题 · full_v3.2 | 100 | 3大+1小模块，开发一个coding agent |
 | 高阶题 · rust v3.3 | 100  | 一个rust后端加sqlite加静态前端(rust为绝对主要)    |
 | 高阶题 · cowork | 100 | 辅助教师办公 |
 
-* 子项明细：[core](core.html) · [server](server.html) · [web v2](web-v2.html) · [full_v3.2](full-v3-2.html) · [rust v3.3](rust-v3-3.html) · [cowork](cowork.html)
+基础题 `core` / `server` / `web v2`（满分各 30）自 2026-12 起移入归档，不再计入实时月榜；归档成绩保留在[归档页](archive.html)，也可在榜单查询的「归档」类别中按数据集查看。
+
+* 子项明细：[full_v3.2](full-v3-2.html) · [rust v3.3](rust-v3-3.html) · [cowork](cowork.html)
 * 历史月榜：[2026-11](monthly-2026-11.html) · [2026-10](monthly-2026-10.html) · [2026-09](monthly-2026-09.html)
-* 已归档：高阶题 · full_v2（见[归档页](archive.html)）
+* 已归档：基础题 core / server / web v2（旧版）、高阶题 full_v2、rust v1 / v2.1、旧版 web（见[归档页](archive.html)，或榜单查询的「归档」类别）
 
 ---
 
@@ -64,7 +63,7 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 * 千帆tokenplan倍率约0.3x
 * mplan订阅倍率约0.4
 * 榜单默认按积分降序，缺测（`-` / `未测试`）始终排在最后；点表头可切换升降序，第三次点击恢复默认顺序
-* 各子项满分不同（core / server / web v2 各 30，full_v3.2 / rust v3.3 / cowork 各 100），总榜按各子项满分折算百分制后再横向比较
+* 现行子项满分均为 100（full_v3.2 / rust v3.3 / cowork）；归档的基础题 core / server / web v2 满分各 30，归档页与「归档」类别中按各自满分折算百分制后再比较
 * 模型具体水平请按各子项分别判断，总榜顺序只代表作者大致印象
 
 ---

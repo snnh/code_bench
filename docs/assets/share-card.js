@@ -1,7 +1,7 @@
 // 分享卡片：把单模型成绩或 2–4 个模型的对比渲染成 1200×675（2× 导出）的 PNG。
 // 卡片始终使用浅色「纸感」配色，便于直接贴到社交平台；数据来自 compare.collectItems。
 
-import { createOverlayButton } from "./overlay.js?v=20261206-features";
+import { createOverlayButton } from "./overlay.js?v=20261206-archive-cat";
 
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 675;

@@ -2,7 +2,7 @@
 // 面板包含「各子项得分」（总榜跨子项；当前为矩阵时取矩阵实际列）与「当前数据集」两张表，
 // 以及一张按子项分组的百分制条形图。
 
-import { createOverlayButton } from "./overlay.js?v=20261206-features";
+import { createOverlayButton } from "./overlay.js?v=20261206-archive-cat";
 
 const MAX_MODELS = 4;
 const MODEL_HEADER_CANDIDATES = ["模型", "Model", "方案", "最佳方案"];
@@ -252,9 +252,13 @@ export function createModelCompare(ctx) {
     );
   }
 
-  // 当前是子项/其他数据集：跨全部 code_detail 子项取分（总榜跨子项对比）
+  // 当前是子项/其他数据集：跨同一类别的子项取分
+  // （代码明细 → 现行子项；归档类别 → 各归档子项）
   async function collectFromSubItems(models) {
-    const datasets = getDatasetsForCategory("code_detail").filter((dataset) => dataset.csv);
+    const category = ["code_detail", "code_archive"].includes(state.currentCategory)
+      ? state.currentCategory
+      : "code_detail";
+    const datasets = getDatasetsForCategory(category).filter((dataset) => dataset.csv);
     const collected = await Promise.all(
       datasets.map(async (dataset) => {
         try {

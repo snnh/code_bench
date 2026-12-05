@@ -38,8 +38,8 @@ const TRANSLATIONS = {
     "en-US": "OCR notes",
   },
   "nav.archive": {
-    "zh-CN": "归档",
-    "en-US": "Archive",
+    "zh-CN": "归档说明",
+    "en-US": "Archive notes",
   },
   "footer.note": {
     "zh-CN": "欢迎star本项目",
@@ -225,6 +225,10 @@ const TRANSLATIONS = {
     "zh-CN": "code明细",
     "en-US": "Code Detail",
   },
+  "category.code_archive": {
+    "zh-CN": "归档",
+    "en-US": "Archive",
+  },
   "category.code_history": {
     "zh-CN": "历史模型",
     "en-US": "Legacy Models",
@@ -236,6 +240,10 @@ const TRANSLATIONS = {
   "dataset.title.history": {
     "zh-CN": "历史模型",
     "en-US": "Legacy models",
+  },
+  "dataset.label.archived": {
+    "zh-CN": "归档",
+    "en-US": "Archived",
   },
   "dataset.title.default": {
     "zh-CN": "主要数据",

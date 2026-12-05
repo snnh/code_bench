@@ -6,11 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261206-features";
-import { createOverlay } from "./overlay.js?v=20261206-features";
-import { createScoreDetail } from "./score-detail.js?v=20261206-features";
-import { createModelCompare } from "./model-compare.js?v=20261206-features";
-import { createShareCard } from "./share-card.js?v=20261206-features";
+} from "./i18n.js?v=20261206-archive-cat";
+import { createOverlay } from "./overlay.js?v=20261206-archive-cat";
+import { createScoreDetail } from "./score-detail.js?v=20261206-archive-cat";
+import { createModelCompare } from "./model-compare.js?v=20261206-archive-cat";
+import { createShareCard } from "./share-card.js?v=20261206-archive-cat";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -112,6 +112,7 @@ const HEADER_TRANSLATIONS = {
 const CATEGORY_ORDER = [
   "code_total",
   "code_detail",
+  "code_archive",
   "code_history",
   "ocr_bench",
   "logic",
@@ -184,6 +185,16 @@ const CATEGORY_CHART_CONFIG = {
     scoreFallbacks: ["极限分数", "原始分数"],
     // 与推理类别一致：横轴 = 指标（成本/耗时），纵轴 = 分数
     swapAxes: true,
+  },
+  // 归档子项：列名跨版本不统一（成本 / 成本(折算API价格)，token / 输出token），靠 fallback 兼容
+  code_archive: {
+    score: "积分",
+    scoreLabelKey: "chart.axis.points",
+    cost: "成本(折算API价格)",
+    costFallbacks: ["成本"],
+    token: "token(不算缓存)",
+    tokenFallbacks: ["输出token", "token"],
+    trends: false,
   },
 };
 const TRENDS_SUPPORTED = new Set(
@@ -2020,8 +2031,16 @@ function getDatasetsForCategory(category) {
   return datasets;
 }
 
+// 数据集日期部分：归档类别用本地化标签（dataset.reportLabelKey），其余用 reportDate
+function getDatasetDateLabel(dataset) {
+  if (dataset && dataset.reportLabelKey) {
+    return t(dataset.reportLabelKey, undefined, dataset.reportDate);
+  }
+  return dataset ? dataset.reportDate : "";
+}
+
 function buildDatasetLabel(dataset) {
-  const parts = [dataset.reportDate];
+  const parts = [getDatasetDateLabel(dataset)];
   if (dataset.title) {
     parts.push(translateDatasetTitle(dataset.title));
   }
@@ -3511,8 +3530,9 @@ function renderTable() {
 
   const headerIndexMap = buildHeaderIndexMap(state.headers);
   const modelColumnIndex = findModelColumnIndex(state.headers, state.filteredRows, headerIndexMap);
-  // 成本列（logic/code 为“测试成本(元)”，vision 为“成本”）：用于 hover 局部对比
-  const costHeader = CATEGORY_CHART_CONFIG[state.currentCategory]?.cost ?? null;
+  // 成本列：用于 hover 局部对比；列名跨类别/版本不统一，走 resolveChartColumn 的 fallback
+  const chartConfig = CATEGORY_CHART_CONFIG[state.currentCategory];
+  const costHeader = chartConfig ? resolveChartColumn(chartConfig, "cost") : null;
   const costColumnIndex = costHeader ? state.headers.indexOf(costHeader) : -1;
 
   const table = document.createElement("table");
@@ -3744,7 +3764,7 @@ function updateMeta(dataset = null) {
   const datasetTitle = dataset.title
     ? translateDatasetTitle(dataset.title)
     : t(DEFAULT_DATASET_TITLE_KEY);
-  const datasetLabel = `${dataset.reportDate} · ${datasetTitle}`;
+  const datasetLabel = `${getDatasetDateLabel(dataset)} · ${datasetTitle}`;
 
   const recordsLabel =
     filtered !== total
