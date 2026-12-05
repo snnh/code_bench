@@ -1110,6 +1110,58 @@ const TRANSLATIONS = {
     "zh-CN": "子项对比",
     "en-US": "Sub-item comparison",
   },
+  "share.compare.heading": {
+    "zh-CN": "模型对比",
+    "en-US": "Comparison",
+  },
+  "share.compare.meta": {
+    "zh-CN": "{{models}} 个模型 · {{items}} 个子项",
+    "en-US": "{{models}} models · {{items}} sub-items",
+  },
+  "share.section.metrics": {
+    "zh-CN": "成本与 token（各子项合计）",
+    "en-US": "Cost & tokens (sum of sub-items)",
+  },
+  "share.metric.cost": {
+    "zh-CN": "成本",
+    "en-US": "Cost",
+  },
+  "share.metric.outputTokens": {
+    "zh-CN": "输出token",
+    "en-US": "Output tokens",
+  },
+  "share.metric.tokens": {
+    "zh-CN": "token(不含缓存)",
+    "en-US": "Tokens (excl. cache)",
+  },
+  "share.title.board": {
+    "zh-CN": "榜单卡 · {{dataset}}",
+    "en-US": "Leaderboard card · {{dataset}}",
+  },
+  "share.board.defaultTitle": {
+    "zh-CN": "当前榜单",
+    "en-US": "Current ranking",
+  },
+  "share.board.rank": {
+    "zh-CN": "名次",
+    "en-US": "Rank",
+  },
+  "share.board.model": {
+    "zh-CN": "模型",
+    "en-US": "Model",
+  },
+  "share.board.total": {
+    "zh-CN": "共 {{count}} 个模型",
+    "en-US": "{{count}} models",
+  },
+  "share.board.ranked": {
+    "zh-CN": "展示前 {{count}} 名",
+    "en-US": "top {{count}} shown",
+  },
+  "share.button.board": {
+    "zh-CN": "分享榜单",
+    "en-US": "Share ranking",
+  },
   "share.hint": {
     "zh-CN": "卡片尺寸 1200×675（2× 导出），可直接粘贴到社交平台或文档。",
     "en-US": "1200×675 card (exported at 2×); paste it into social posts or docs.",

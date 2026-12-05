@@ -2,13 +2,33 @@
 // 面板包含「各子项得分」（总榜跨子项；当前为矩阵时取矩阵实际列）与「当前数据集」两张表，
 // 以及一张按子项分组的百分制条形图。
 
-import { createOverlayButton } from "./overlay.js?v=20261206-archive-cat";
+import { createOverlayButton } from "./overlay.js?v=20261207-share-cards";
 
 const MAX_MODELS = 4;
 const MODEL_HEADER_CANDIDATES = ["模型", "Model", "方案", "最佳方案"];
 const SCORE_HEADER_CANDIDATES = ["积分", "总积分", "最终积分"];
 const META_HEADER_PATTERNS = [/成本/, /token/i, /缓存/];
+const COST_HEADER_PATTERN = /^成本/;
+const TOKEN_HEADER_PATTERN = /token/i;
+const OUTPUT_TOKEN_PATTERN = /输出\s*token/i;
 const SERIES_COLORS = ["#1f4e79", "#9e3b32", "#3a6b4f", "#8a6d1f"];
+
+// 成本可能是区间（如「3.28-6.56元」），与象限图口径一致取区间下界
+function parseCostText(value) {
+  const text = String(value ?? "").replace(/,/g, "");
+  const match = text.match(/-?\d+(?:\.\d+)?/);
+  return match ? Number(match[0]) : null;
+}
+
+// token 支持 k / m 后缀（如「243k」「1.2m」）
+function parseTokenText(value) {
+  const text = String(value ?? "").replace(/,/g, "").trim();
+  const match = text.match(/(-?\d+(?:\.\d+)?)\s*([kmb]?)/i);
+  if (!match) return null;
+  const unit = match[2].toLowerCase();
+  const scale = unit === "k" ? 1e3 : unit === "m" ? 1e6 : unit === "b" ? 1e9 : 1;
+  return Number(match[1]) * scale;
+}
 
 export function createModelCompare(ctx) {
   const {
@@ -182,6 +202,33 @@ export function createModelCompare(ctx) {
     return meta;
   }
 
+  // 成本 / token 的数值版本：分享卡片要把各子项按模型求和
+  function extractStats(headers, row, skipIndex) {
+    const stats = { cost: null, tokens: null };
+    headers.forEach((header, index) => {
+      if (index === skipIndex) return;
+      const value = String(row[index] ?? "").trim();
+      if (!value || isMissingCell(value)) return;
+      if (!stats.cost && COST_HEADER_PATTERN.test(header)) {
+        const numeric = parseCostText(value);
+        if (Number.isFinite(numeric)) stats.cost = { raw: value, numeric, header };
+        return;
+      }
+      if (!stats.tokens && TOKEN_HEADER_PATTERN.test(header)) {
+        const numeric = parseTokenText(value);
+        if (Number.isFinite(numeric)) {
+          stats.tokens = {
+            raw: value,
+            numeric,
+            header,
+            kind: OUTPUT_TOKEN_PATTERN.test(header) ? "output" : "tokens",
+          };
+        }
+      }
+    });
+    return stats;
+  }
+
   function buildRankMap(entries) {
     const rankMap = new Map();
     entries
@@ -237,6 +284,7 @@ export function createModelCompare(ctx) {
                 : null,
             rank: rankMap.get(model) ?? null,
             meta: record ? extractMeta(record.headers, record.row, record.modelIndex) : [],
+            stats: record ? extractStats(record.headers, record.row, record.modelIndex) : null,
           };
         });
 
@@ -295,6 +343,7 @@ export function createModelCompare(ctx) {
                 Number.isFinite(numeric) && fullScore ? (numeric / fullScore) * 100 : null,
               rank: rankMap.get(model) ?? null,
               meta: row ? extractMeta(headers, row, modelIndex) : [],
+              stats: row ? extractStats(headers, row, modelIndex) : null,
             };
           });
 

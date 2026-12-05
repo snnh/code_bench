@@ -2,7 +2,7 @@
 // 数据来源：state.matrixContext（最近一次矩阵渲染的列、得分与统计），
 // 以及子项 CSV（仅实时月榜的列有；历史快照列只有当月得分）。
 
-import { createOverlayButton } from "./overlay.js?v=20261206-archive-cat";
+import { createOverlayButton } from "./overlay.js?v=20261207-share-cards";
 
 const MODEL_HEADER_CANDIDATES = ["模型", "Model", "方案", "最佳方案"];
 

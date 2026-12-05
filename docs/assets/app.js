@@ -6,11 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261206-archive-cat";
-import { createOverlay } from "./overlay.js?v=20261206-archive-cat";
-import { createScoreDetail } from "./score-detail.js?v=20261206-archive-cat";
-import { createModelCompare } from "./model-compare.js?v=20261206-archive-cat";
-import { createShareCard } from "./share-card.js?v=20261206-archive-cat";
+} from "./i18n.js?v=20261207-share-cards";
+import { createOverlay } from "./overlay.js?v=20261207-share-cards";
+import { createScoreDetail } from "./score-detail.js?v=20261207-share-cards";
+import { createModelCompare } from "./model-compare.js?v=20261207-share-cards";
+import { createShareCard } from "./share-card.js?v=20261207-share-cards";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -1867,6 +1867,13 @@ function bindEventHandlers() {
       if (model && colLabel) {
         openScoreDetail(model, colLabel);
       }
+    });
+  }
+
+  if (elements.datasetMeta) {
+    elements.datasetMeta.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-share-board]");
+      if (trigger) shareCard.openBoard();
     });
   }
 
@@ -3787,6 +3794,17 @@ function updateMeta(dataset = null) {
     <span>${t("meta.datasetCount", { count: reportCount })}</span>
     ${extraSpans.join("")}
   `;
+
+  // 榜单卡：当前数据集能画排行榜时才出现（矩阵恒可，明细表需要模型列 + 得分列）
+  if (shareCard.canShareBoard()) {
+    const shareButton = document.createElement("button");
+    shareButton.type = "button";
+    shareButton.className = "dataset-share-button";
+    shareButton.dataset.shareBoard = "1";
+    shareButton.textContent = t("share.button.board");
+    meta.appendChild(shareButton);
+  }
+
   meta.classList.add("active");
 }
 
