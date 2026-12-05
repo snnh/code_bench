@@ -726,6 +726,22 @@ const TRANSLATIONS = {
     "zh-CN": "模型",
     "en-US": "Model",
   },
+  "chart.tooltip.rank": {
+    "zh-CN": "榜内名次",
+    "en-US": "Rank",
+  },
+  "chart.tooltip.quadrant": {
+    "zh-CN": "象限",
+    "en-US": "Quadrant",
+  },
+  "chart.median.label": {
+    "zh-CN": "中位 {{value}}",
+    "en-US": "Median {{value}}",
+  },
+  "chart.hint.click": {
+    "zh-CN": "悬停看数值 · 点击散点定位到表格行",
+    "en-US": "Hover for values · click a point to jump to its row",
+  },
   "chart.dataset.performance": {
     "zh-CN": "模型性能",
     "en-US": "Model Performance",
@@ -889,6 +905,238 @@ const TRANSLATIONS = {
   "notes.section.thanks": {
     "zh-CN": "致谢",
     "en-US": "Acknowledgements",
+  },
+  "overlay.close": {
+    "zh-CN": "关闭",
+    "en-US": "Close",
+  },
+  "detail.title": {
+    "zh-CN": "{{item}} · 成绩明细",
+    "en-US": "{{item}} · score detail",
+  },
+  "detail.openHint": {
+    "zh-CN": "点击查看 {{model}} 在「{{item}}」的明细",
+    "en-US": "Click for {{model}}'s {{item}} detail",
+  },
+  "detail.rawScore": {
+    "zh-CN": "原始分 {{value}}",
+    "en-US": "Raw {{value}}",
+  },
+  "detail.percentValue": {
+    "zh-CN": "百分制 {{value}}",
+    "en-US": "Percent {{value}}",
+  },
+  "detail.fullScore": {
+    "zh-CN": "满分 {{value}}",
+    "en-US": "Full score {{value}}",
+  },
+  "detail.noScore": {
+    "zh-CN": "该子项暂无成绩",
+    "en-US": "No score for this sub-item",
+  },
+  "detail.rank": {
+    "zh-CN": "列内名次",
+    "en-US": "Rank in column",
+  },
+  "detail.best": {
+    "zh-CN": "列最优",
+    "en-US": "Column best",
+  },
+  "detail.gap": {
+    "zh-CN": "距最优",
+    "en-US": "Gap to best",
+  },
+  "detail.bestTag": {
+    "zh-CN": "已是列最优",
+    "en-US": "Column best",
+  },
+  "detail.median": {
+    "zh-CN": "列中位",
+    "en-US": "Column median",
+  },
+  "detail.distribution": {
+    "zh-CN": "列内分布",
+    "en-US": "Distribution",
+  },
+  "detail.distributionHint": {
+    "zh-CN": "每个点是一个模型，横轴为该子项得分；当前模型已加粗标出。",
+    "en-US": "Each dot is a model along the sub-item score axis; the current model is highlighted.",
+  },
+  "detail.fields": {
+    "zh-CN": "该子项明细",
+    "en-US": "Sub-item details",
+  },
+  "detail.archived": {
+    "zh-CN": "该子项已归档，仅保留当月得分；可查看当月快照页。",
+    "en-US": "This sub-item is archived; only the monthly score is kept. See the monthly snapshot page.",
+  },
+  "detail.noFields": {
+    "zh-CN": "该子项暂无更多字段。",
+    "en-US": "No extra fields for this sub-item.",
+  },
+  "detail.openDataset": {
+    "zh-CN": "在子项榜单中查看",
+    "en-US": "Open in sub-item board",
+  },
+  "detail.openPage": {
+    "zh-CN": "题目说明",
+    "en-US": "Task notes",
+  },
+  "detail.openSnapshot": {
+    "zh-CN": "查看当月快照",
+    "en-US": "Monthly snapshot",
+  },
+  "detail.compareAdd": {
+    "zh-CN": "加入对比",
+    "en-US": "Add to compare",
+  },
+  "detail.compareRemove": {
+    "zh-CN": "移出对比",
+    "en-US": "Remove from compare",
+  },
+  "detail.share": {
+    "zh-CN": "生成成绩卡",
+    "en-US": "Share card",
+  },
+  "compare.title": {
+    "zh-CN": "模型对比（{{count}} 个）",
+    "en-US": "Model comparison ({{count}})",
+  },
+  "compare.bar.label": {
+    "zh-CN": "对比 {{count}}/{{max}}",
+    "en-US": "Compare {{count}}/{{max}}",
+  },
+  "compare.open": {
+    "zh-CN": "对比",
+    "en-US": "Compare",
+  },
+  "compare.clear": {
+    "zh-CN": "清空",
+    "en-US": "Clear",
+  },
+  "compare.share": {
+    "zh-CN": "生成对比卡",
+    "en-US": "Comparison card",
+  },
+  "compare.limit": {
+    "zh-CN": "最多同时对比 {{max}} 个模型",
+    "en-US": "Compare at most {{max}} models",
+  },
+  "compare.needTwo": {
+    "zh-CN": "请至少选择 2 个模型",
+    "en-US": "Select at least 2 models",
+  },
+  "compare.empty": {
+    "zh-CN": "所选模型暂无可对比的成绩。",
+    "en-US": "No comparable scores for the selected models.",
+  },
+  "compare.toggle.add": {
+    "zh-CN": "加入对比",
+    "en-US": "Add to compare",
+  },
+  "compare.toggle.remove": {
+    "zh-CN": "移出对比",
+    "en-US": "Remove from compare",
+  },
+  "compare.column.item": {
+    "zh-CN": "子项",
+    "en-US": "Sub-item",
+  },
+  "compare.column.field": {
+    "zh-CN": "字段",
+    "en-US": "Field",
+  },
+  "compare.section.chart": {
+    "zh-CN": "各子项得分（百分制）",
+    "en-US": "Sub-item scores (percent)",
+  },
+  "compare.section.subItems": {
+    "zh-CN": "子项明细",
+    "en-US": "Sub-item breakdown",
+  },
+  "compare.section.subItemsHint": {
+    "zh-CN": "每格为该模型在该子项的得分、列内名次与成本/token；每行最优值加粗。",
+    "en-US": "Each cell shows the score, rank in column, and cost/token; the best value per row is bold.",
+  },
+  "compare.section.current": {
+    "zh-CN": "当前数据集字段",
+    "en-US": "Current dataset fields",
+  },
+  "share.title.single": {
+    "zh-CN": "成绩卡 · {{model}}",
+    "en-US": "Score card · {{model}}",
+  },
+  "share.title.compare": {
+    "zh-CN": "对比卡 · {{count}} 个模型",
+    "en-US": "Comparison card · {{count}} models",
+  },
+  "share.footer": {
+    "zh-CN": "数据来源：LLM Bench · snnh.github.io/code_bench",
+    "en-US": "Source: LLM Bench · snnh.github.io/code_bench",
+  },
+  "share.generated": {
+    "zh-CN": "生成于 {{date}}",
+    "en-US": "Generated {{date}}",
+  },
+  "share.items": {
+    "zh-CN": "{{count}} 个子项",
+    "en-US": "{{count}} sub-items",
+  },
+  "share.moreItems": {
+    "zh-CN": "…等 {{count}} 个子项未展示",
+    "en-US": "…and {{count}} more sub-items",
+  },
+  "share.rank.matrix": {
+    "zh-CN": "总榜名次",
+    "en-US": "Overall rank",
+  },
+  "share.rank.current": {
+    "zh-CN": "当前榜单名次",
+    "en-US": "Rank here",
+  },
+  "share.section.scores": {
+    "zh-CN": "子项成绩",
+    "en-US": "Sub-item scores",
+  },
+  "share.section.compare": {
+    "zh-CN": "子项对比",
+    "en-US": "Sub-item comparison",
+  },
+  "share.hint": {
+    "zh-CN": "卡片尺寸 1200×675（2× 导出），可直接粘贴到社交平台或文档。",
+    "en-US": "1200×675 card (exported at 2×); paste it into social posts or docs.",
+  },
+  "share.download": {
+    "zh-CN": "下载 PNG",
+    "en-US": "Download PNG",
+  },
+  "share.copyImage": {
+    "zh-CN": "复制图片",
+    "en-US": "Copy image",
+  },
+  "share.copyLink": {
+    "zh-CN": "复制链接",
+    "en-US": "Copy link",
+  },
+  "share.copiedImage": {
+    "zh-CN": "图片已复制到剪贴板",
+    "en-US": "Image copied to clipboard",
+  },
+  "share.copiedLink": {
+    "zh-CN": "链接已复制",
+    "en-US": "Link copied",
+  },
+  "share.copyImageUnsupported": {
+    "zh-CN": "当前环境不支持复制图片，请改用下载",
+    "en-US": "Copying images is not supported here; use download instead",
+  },
+  "share.copyLinkUnsupported": {
+    "zh-CN": "当前环境不支持复制链接",
+    "en-US": "Copying links is not supported here",
+  },
+  "share.noData": {
+    "zh-CN": "该模型暂无可分享的子项成绩",
+    "en-US": "No sub-item scores to share for this model",
   },
 };
 

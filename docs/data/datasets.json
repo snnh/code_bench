@@ -53,7 +53,8 @@
           "tier": "advanced"
         }
       ],
-      "disclaimerKey": "dataset.disclaimer.codeTotal"
+      "disclaimerKey": "dataset.disclaimer.codeTotal",
+      "page": "monthly-2026-11.html"
     },
     {
       "category": "code_total",
@@ -75,7 +76,8 @@
           "tier": "advanced"
         }
       ],
-      "disclaimerKey": "dataset.disclaimer.codeTotal"
+      "disclaimerKey": "dataset.disclaimer.codeTotal",
+      "page": "monthly-2026-10.html"
     },
     {
       "category": "code_total",
@@ -112,7 +114,8 @@
           "tier": "advanced"
         }
       ],
-      "disclaimerKey": "dataset.disclaimer.codeTotal"
+      "disclaimerKey": "dataset.disclaimer.codeTotal",
+      "page": "monthly-2026-09.html"
     },
     {
       "category": "code_detail",
@@ -122,7 +125,8 @@
       "csv": "data/code_bench/v1.5-core.csv",
       "tier": "basic",
       "fullScore": 30,
-      "order": 1
+      "order": 1,
+      "page": "core.html"
     },
     {
       "category": "code_detail",
@@ -132,7 +136,8 @@
       "csv": "data/code_bench/v1.5-server.csv",
       "tier": "basic",
       "fullScore": 30,
-      "order": 2
+      "order": 2,
+      "page": "server.html"
     },
     {
       "category": "code_detail",
@@ -142,7 +147,8 @@
       "csv": "data/code_bench/v1.5-web.csv",
       "tier": "basic",
       "fullScore": 30,
-      "order": 3
+      "order": 3,
+      "page": "web-v2.html"
     },
     {
       "category": "code_detail",
@@ -152,7 +158,8 @@
       "csv": "data/code_bench/v1.5-full-v3.2.csv",
       "tier": "advanced",
       "fullScore": 100,
-      "order": 4
+      "order": 4,
+      "page": "full-v3-2.html"
     },
     {
       "category": "code_detail",
@@ -162,7 +169,8 @@
       "csv": "data/code_bench/v1.5-rust-v3.3.csv",
       "tier": "advanced",
       "fullScore": 100,
-      "order": 0
+      "order": 0,
+      "page": "rust-v3-3.html"
     },
     {
       "category": "code_detail",
@@ -172,7 +180,8 @@
       "csv": "data/code_bench/v1.5-cowork.csv",
       "tier": "advanced",
       "fullScore": 100,
-      "order": 5
+      "order": 5,
+      "page": "cowork.html"
     },
     {
       "category": "ocr_bench",

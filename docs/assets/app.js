@@ -6,7 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261205-ui-polish";
+} from "./i18n.js?v=20261206-features";
+import { createOverlay } from "./overlay.js?v=20261206-features";
+import { createScoreDetail } from "./score-detail.js?v=20261206-features";
+import { createModelCompare } from "./model-compare.js?v=20261206-features";
+import { createShareCard } from "./share-card.js?v=20261206-features";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -261,25 +265,41 @@ function formatCellForDisplay(header, value) {
   return formatted;
 }
 
-// Chart.js 自定义插件：绘制象限底色、中位分割线与区域标签。
+// 象限区域矩形：按屏幕方位（tl/tr/bl/br）给出 [x, y, w, h]
+function quadrantRegions(chartArea, midX, midY) {
+  const { top, bottom, left, right } = chartArea;
+  return {
+    tl: [left, top, midX - left, midY - top],
+    tr: [midX, top, right - midX, midY - top],
+    bl: [left, midY, midX - left, bottom - midY],
+    br: [midX, midY, right - midX, bottom - midY],
+  };
+}
+
+// Chart.js 自定义插件：象限底色、中位分割线（含数值标注）与象限角标。
+// 底色按语义着色：最优象限（高分 + 低成本/低耗时/低 token）淡绿、最差象限淡暖灰，
+// 由调用方给出 bestRegion / worstRegion 的屏幕方位，避免“把高成本低分区域标绿”。
 const quadrantPlugin = {
-  id: "quadrants",  beforeDatasetsDraw(chart, args, opts) {
+  id: "quadrants",
+  beforeDatasetsDraw(chart, args, opts) {
     if (!opts || typeof opts.medianX !== "number" || typeof opts.medianY !== "number") return;
     const { ctx, chartArea, scales } = chart;
     if (!chartArea) return;
     const midX = scales.x.getPixelForValue(opts.medianX);
     const midY = scales.y.getPixelForValue(opts.medianY);
     const { top, bottom, left, right } = chartArea;
+    const regions = quadrantRegions(chartArea, midX, midY);
+
     ctx.save();
-    if (opts.sweetBg) {
-      ctx.fillStyle = opts.sweetBg;
-      ctx.fillRect(midX, midY, right - midX, bottom - midY);
-    }
-    if (opts.secondBg) {
-      // 标准第二象限：x 小于分界、y 大于分界；Canvas 中对应左上区域。
-      ctx.fillStyle = opts.secondBg;
-      ctx.fillRect(left, top, midX - left, midY - top);
-    }
+    const fill = (key, color) => {
+      if (!key || !color || !regions[key]) return;
+      const [x, y, w, h] = regions[key];
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    };
+    fill(opts.worstRegion, opts.worstBg);
+    fill(opts.bestRegion, opts.bestBg);
+
     if (opts.lineColor) {
       ctx.strokeStyle = opts.lineColor;
       ctx.lineWidth = 1;
@@ -295,32 +315,52 @@ const quadrantPlugin = {
   },
   afterDatasetsDraw(chart, args, opts) {
     if (!opts || !opts.labels) return;
-    const { ctx, chartArea } = chart;
+    const { ctx, chartArea, scales } = chart;
     if (!chartArea) return;
     const { top, bottom, left, right } = chartArea;
     const pad = 8;
+    const fontFamily = getComputedStyle(document.body).fontFamily;
+    const counts = opts.counts || {};
+
     ctx.save();
-    ctx.font = `12px ${getComputedStyle(document.body).fontFamily}`;
-    ctx.fillStyle = opts.labelColor || "#999";
-    if (opts.labels.tr) {
-      ctx.textAlign = "right";
-      ctx.textBaseline = "top";
-      ctx.fillText(opts.labels.tr, right - pad, top + pad);
+    ctx.font = `12px ${fontFamily}`;
+    ctx.textBaseline = "top";
+    const drawCorner = (key, alignRight, alignBottom) => {
+      const text = opts.labels[key];
+      if (!text) return;
+      const count = Number(counts[key]);
+      const label = Number.isFinite(count) ? `${text} · ${count}` : text;
+      ctx.textAlign = alignRight ? "right" : "left";
+      const x = alignRight ? right - pad : left + pad;
+      const y = alignBottom ? bottom - pad - 14 : top + pad;
+      ctx.fillStyle = opts.labelColor || "#999";
+      ctx.fillText(label, x, y);
+    };
+    drawCorner("tr", true, false);
+    drawCorner("tl", false, false);
+    drawCorner("br", true, true);
+    drawCorner("bl", false, true);
+
+    // 中位数线标注：竖线标在底部、横线标在左侧，带底色保证压住网格线时仍可读
+    const drawMedianTag = (text, x, y, align) => {
+      if (!text) return;
+      ctx.font = `10.5px ${fontFamily}`;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      const width = ctx.measureText(text).width + 10;
+      const boxX = align === "left" ? x : align === "right" ? x - width : x - width / 2;
+      ctx.fillStyle = opts.tagBg || "rgba(255,255,255,0.86)";
+      ctx.fillRect(boxX, y - 8, width, 16);
+      ctx.fillStyle = opts.labelColor || "#999";
+      ctx.fillText(text, boxX + 5, y + 0.5);
+    };
+    if (typeof opts.medianX === "number" && scales.x) {
+      const midX = scales.x.getPixelForValue(opts.medianX);
+      drawMedianTag(opts.medianXLabel, midX, bottom - 12, "center");
     }
-    if (opts.labels.br) {
-      ctx.textAlign = "right";
-      ctx.textBaseline = "bottom";
-      ctx.fillText(opts.labels.br, right - pad, bottom - pad);
-    }
-    if (opts.labels.tl) {
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillText(opts.labels.tl, left + pad, top + pad);
-    }
-    if (opts.labels.bl) {
-      ctx.textAlign = "left";
-      ctx.textBaseline = "bottom";
-      ctx.fillText(opts.labels.bl, left + pad, bottom - pad);
+    if (typeof opts.medianY === "number" && scales.y) {
+      const midY = scales.y.getPixelForValue(opts.medianY);
+      drawMedianTag(opts.medianYLabel, left + 6, midY - 10, "left");
     }
     ctx.restore();
   },
@@ -379,8 +419,9 @@ const modelLogoPointsPlugin = {
 };
 
 // Chart.js 自定义插件：在散点旁直接标注模型名。
-// 贪心防重叠：按 右→左→上→下 顺序尝试，全部冲突才放弃该标签；
-// 数据顺序即优先级（排名靠前的模型优先获得标注位）。
+// 防重叠：散点本身（logo 圆）与其他已放置标签都算障碍物；
+// 依次尝试 右→左→上→下 与四个斜向，并逐级加大偏移，全部冲突才放弃该标签。
+// 数据顺序即优先级（排名靠前的模型优先获得标注位）；高亮模式下其余标签降透明度。
 const pointLabelsPlugin = {
   id: "pointLabels",
   afterDatasetsDraw(chart, args, opts) {
@@ -392,9 +433,9 @@ const pointLabelsPlugin = {
     if (!meta || !dataset) return;
 
     const fontSize = opts.fontSize || 11;
-    const padX = 2;
+    const padX = 3;
     const boxH = fontSize + 4;
-    const defaultOffset = 7;
+    const highlight = opts.highlight instanceof Set ? opts.highlight : null;
     const placed = [];
 
     const intersects = (a, b) =>
@@ -405,36 +446,146 @@ const pointLabelsPlugin = {
       box.y >= chartArea.top &&
       box.y + box.h <= chartArea.bottom;
 
+    // 散点圆本身也是障碍物，标签不能压在别的模型 logo 上
+    const pointBoxes = dataset.data.map((point, index) => {
+      const element = meta.data[index];
+      if (!element) return null;
+      const radius = point?.logoImage ? MODEL_LOGO_POINT_SIZE / 2 + 1 : 6;
+      return {
+        index,
+        box: {
+          x: element.x - radius,
+          y: element.y - radius,
+          w: radius * 2,
+          h: radius * 2,
+        },
+      };
+    });
+
     ctx.save();
     ctx.font = `${fontSize}px ${getComputedStyle(document.body).fontFamily}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
 
-    dataset.data.forEach((point, index) => {
+    const order = dataset.data.map((_, index) => index);
+    if (highlight) {
+      // 高亮模型先放，保证它一定拿到标注位
+      order.sort((a, b) => {
+        const aLit = highlight.has(dataset.data[a]?.label) ? 0 : 1;
+        const bLit = highlight.has(dataset.data[b]?.label) ? 0 : 1;
+        return aLit - bLit || a - b;
+      });
+    }
+
+    order.forEach((index) => {
+      const point = dataset.data[index];
       const element = meta.data[index];
       if (!element || !point || !point.label) return;
+
       const boxW = ctx.measureText(point.label).width + padX * 2;
-      const offset = point.logoImage
-        ? MODEL_LOGO_POINT_SIZE / 2 + 4
-        : defaultOffset;
-      const candidates = [
-        { x: element.x + offset, y: element.y - boxH / 2 },
-        { x: element.x - offset - boxW, y: element.y - boxH / 2 },
-        { x: element.x - boxW / 2, y: element.y - offset - boxH },
-        { x: element.x - boxW / 2, y: element.y + offset },
-      ];
+      const base = point.logoImage ? MODEL_LOGO_POINT_SIZE / 2 + 5 : 8;
+      const candidates = [];
+      // 八个方向 × 三档距离
+      [base, base + 12, base + 24].forEach((distance) => {
+        const diagonal = distance * 0.72;
+        candidates.push(
+          { x: element.x + distance, y: element.y - boxH / 2 },
+          { x: element.x - distance - boxW, y: element.y - boxH / 2 },
+          { x: element.x - boxW / 2, y: element.y - distance - boxH },
+          { x: element.x - boxW / 2, y: element.y + distance },
+          { x: element.x + diagonal, y: element.y - diagonal - boxH },
+          { x: element.x - diagonal - boxW, y: element.y - diagonal - boxH },
+          { x: element.x + diagonal, y: element.y + diagonal },
+          { x: element.x - diagonal - boxW, y: element.y + diagonal }
+        );
+      });
+
       for (const candidate of candidates) {
         const box = { x: candidate.x, y: candidate.y, w: boxW, h: boxH };
         if (!inside(box)) continue;
         if (placed.some((other) => intersects(box, other))) continue;
+        if (
+          pointBoxes.some(
+            (entry) => entry && entry.index !== index && intersects(box, entry.box)
+          )
+        ) {
+          continue;
+        }
+        const dimmed = highlight && !highlight.has(point.label);
+        ctx.globalAlpha = dimmed ? 0.28 : 1;
+        // 先描一圈底色，压住网格线与其他标签的边角
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = opts.haloColor || "rgba(255, 255, 255, 0.85)";
+        ctx.strokeText(point.label, candidate.x + padX, candidate.y + boxH / 2);
         ctx.fillStyle = point.isThink ? opts.thinkColor : opts.defaultColor;
         ctx.fillText(point.label, candidate.x + padX, candidate.y + boxH / 2);
+        ctx.globalAlpha = 1;
         placed.push(box);
         return;
       }
     });
 
     ctx.restore();
+  },
+};
+
+// Chart.js 自定义插件：悬停十字参考线 + 高亮环。
+// - 当前 hover 的点：加十字虚线与强调环，便于读出双轴数值；
+// - 表格行 hover / 图例 hover 指定的高亮点：加描边环（可多个）。
+const hoverGuidePlugin = {
+  id: "hoverGuide",
+  afterDatasetsDraw(chart, args, opts) {
+    if (!opts || opts.display === false) return;
+    const { ctx, chartArea } = chart;
+    if (!chartArea) return;
+    const meta = chart.getDatasetMeta(0);
+    const dataset = chart.data.datasets[0];
+    if (!meta || !dataset) return;
+
+    const drawRing = (element, point, color, lineWidth) => {
+      if (!element || !point) return;
+      const radius = point.logoImage ? MODEL_LOGO_POINT_SIZE / 2 + 3 : 8;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(element.x, element.y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = opts.haloColor || "rgba(255, 255, 255, 0.9)";
+      ctx.lineWidth = lineWidth + 2;
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const highlight = opts.highlight instanceof Set ? opts.highlight : null;
+    if (highlight && highlight.size) {
+      dataset.data.forEach((point, index) => {
+        if (!point || !highlight.has(point.label)) return;
+        drawRing(meta.data[index], point, opts.highlightColor || "#1f4e79", 2);
+      });
+    }
+
+    const active = typeof chart.getActiveElements === "function" ? chart.getActiveElements() : [];
+    if (!active.length) return;
+    const { index } = active[0];
+    const element = meta.data[index];
+    const point = dataset.data[index];
+    if (!element || !point) return;
+
+    ctx.save();
+    ctx.strokeStyle = opts.guideColor || "rgba(111, 108, 101, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(element.x, chartArea.top);
+    ctx.lineTo(element.x, chartArea.bottom);
+    ctx.moveTo(chartArea.left, element.y);
+    ctx.lineTo(chartArea.right, element.y);
+    ctx.stroke();
+    ctx.restore();
+
+    drawRing(element, point, opts.activeColor || "#1f4e79", 2);
   },
 };
 
@@ -629,6 +780,10 @@ const state = {
   sort: { columnIndex: null, direction: null },
   themeMode: readStoredThemeMode(),
   view: "board",
+  // 象限图高亮集合（表格行 hover / 图例 hover / 点击定位共用）
+  chartHighlight: null,
+  // 最近一次矩阵渲染的上下文，供「点击分数查看明细」与对比/分享卡片复用
+  matrixContext: null,
   modelLogos: {
     matchers: [],
     images: new Map(),
@@ -674,6 +829,7 @@ const elements = {
   chartSection: document.getElementById("chartSection"),
   chartCanvas: document.getElementById("benchmarkChart"),
   chartCaption: document.getElementById("chartCaption"),
+  chartLegend: document.getElementById("chartLegend"),
   yAxisSelect: document.getElementById("yAxisSelect"),
   yAxisLabel: document.getElementById("yAxisLabel"),
   viewTabs: document.getElementById("viewTabs"),
@@ -697,6 +853,33 @@ const elements = {
 let chartInstance = null;
 let trendsChartInstance = null;
 let isApplyingHashState = false;
+
+// ---------------- 新增功能模块（明细抽屉 / 模型对比 / 分享卡片） ----------------
+// 依赖通过 featureContext 注入，避免与 app.js 内部状态形成循环依赖。
+const overlay = createOverlay({ t });
+const featureContext = {
+  t,
+  state,
+  overlay,
+  fetchCsvDataset,
+  getDatasetsForCategory,
+  buildDatasetKey,
+  translateDatasetTitle,
+  getHeaderLabel,
+  formatCellForDisplay,
+  isMissingCell,
+  getModelLogoImage,
+  createModelLogoSlot,
+  openDatasetByKey,
+  resolveRank,
+  buildShareUrl,
+  onChange: () => syncHashFromState(),
+};
+const compare = createModelCompare(featureContext);
+const shareCard = createShareCard(featureContext);
+featureContext.compare = compare;
+featureContext.shareCard = shareCard;
+const scoreDetail = createScoreDetail(featureContext);
 
 initializeLocaleUi();
 initializeThemeUi();
@@ -729,6 +912,7 @@ function initializeLocaleUi() {
   onLocaleChange((locale) => {
     state.locale = locale;
     state.collator = createCollator(locale);
+    overlay.closeAll();
     updateStaticCopy();
     renderSiteNotes();
     renderCategoryNav({ preserveSelection: true });
@@ -736,6 +920,7 @@ function initializeLocaleUi() {
       refreshDatasetOptions();
     }
     applyFiltersAndRender();
+    compare.refresh();
     updateLanguageToggle();
     updateMeta();
     if (state.view === "trends") {
@@ -996,6 +1181,13 @@ function formatTokenTick(value) {
   return `${Number.isInteger(thousands) ? thousands : thousands.toFixed(1)}K`;
 }
 
+// 坐标轴 / 中位数标注的通用数值格式：最多保留 2 位小数并去掉多余的 0
+function formatAxisNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "";
+  return String(Math.round(number * 100) / 100);
+}
+
 function updateLanguageToggle() {
   if (!elements.languageToggle) return;
   const nextLocale = getNextLocale();
@@ -1106,6 +1298,11 @@ function parseHashState(rawHash = window.location.hash) {
     countryFilter: normalizeCountryFilter((params.get("country") || "").trim()),
     searchQuery: (params.get("search") || "").trim(),
     scoreScale: parseScoreScaleParam(params.get("percent")),
+    // 对比选择：模型名用 ; 分隔（模型名本身不含分号）
+    compare: (params.get("compare") || "")
+      .split(";")
+      .map((name) => name.trim())
+      .filter(Boolean),
   };
 }
 
@@ -1154,6 +1351,10 @@ function buildHashFromState() {
   if (state.scoreScale === "raw" && scoreScaleApplicable()) {
     params.set("percent", "0");
   }
+  const compared = compare.list();
+  if (compared.length) {
+    params.set("compare", compared.join(";"));
+  }
   return params.toString();
 }
 
@@ -1174,6 +1375,7 @@ async function applyStateFromHash(rawHash = window.location.hash) {
 
   const hashState = parseHashState(rawHash);
   if (!hashState.hasParams) {
+    compare.setFromList([]);
     if (state.view !== "board") {
       setView("board", { sync: false });
     }
@@ -1238,6 +1440,7 @@ async function applyStateFromHash(rawHash = window.location.hash) {
       elements.scoreScaleSelect.value = hashState.scoreScale;
     }
 
+    compare.setFromList(hashState.compare);
     applyFiltersAndRender();
   } finally {
     isApplyingHashState = false;
@@ -1643,6 +1846,19 @@ function bindEventHandlers() {
     });
   }
 
+  // 总榜矩阵：点击分数胶囊打开明细抽屉（事件委托，矩阵重渲染后依然有效）
+  if (elements.tableContainer) {
+    elements.tableContainer.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-score-cell]");
+      if (!trigger) return;
+      const model = trigger.dataset.model;
+      const colLabel = trigger.dataset.col;
+      if (model && colLabel) {
+        openScoreDetail(model, colLabel);
+      }
+    });
+  }
+
   if (elements.viewTabBoard) {
     elements.viewTabBoard.addEventListener("click", () => {
       setView("board");
@@ -1733,6 +1949,7 @@ async function handleCategoryChange(category, options = {}) {
   state.headers = [];
   state.rows = [];
   state.filteredRows = [];
+  state.matrixContext = null;
   updateMeta();
   showPlaceholder(t("placeholders.loadingCategory"));
 
@@ -1836,6 +2053,8 @@ async function loadDatasetByKey(key) {
   state.sort = { columnIndex: null, direction: null };
   elements.searchInput.value = "";
   state.activeFullScore = null;
+  // 换数据集后旧的图表高亮模型名不再对应，重置避免所有标签变灰
+  state.chartHighlight = null;
 
   const dataset = state.manifest.find((entry) => buildDatasetKey(entry) === key);
   if (!dataset) {
@@ -1858,6 +2077,7 @@ async function loadDatasetByKey(key) {
 
   state.activeFullScore = Number(dataset.fullScore) || null;
   state.currentDatasetDirectory = getDatasetDirectoryFromPath(dataset.csv);
+  state.matrixContext = null;
 
   showPlaceholder(t("placeholders.loadingTable"));
 
@@ -1920,6 +2140,91 @@ async function loadDatasetByKey(key) {
 
 function buildDatasetKey(dataset) {
   return `${dataset.category}|${dataset.reportDate}|${dataset.tableIndex}`;
+}
+
+// 跳到指定数据集并按模型名过滤（明细抽屉「在子项榜单中查看」用）
+async function openDatasetByKey(datasetKey, { search = "", focusModel = "" } = {}) {
+  const dataset = state.manifest.find((entry) => buildDatasetKey(entry) === datasetKey);
+  if (!dataset) return;
+
+  if (state.view !== "board") {
+    setView("board", { sync: false });
+  }
+  if (state.currentCategory !== dataset.category) {
+    setActiveCategory(dataset.category);
+    await handleCategoryChange(dataset.category, { preferredDatasetKey: datasetKey });
+  } else if (state.currentDatasetKey !== datasetKey) {
+    if (elements.datasetSelect) elements.datasetSelect.value = datasetKey;
+    await loadDatasetByKey(datasetKey);
+  }
+
+  if (search) {
+    state.searchQuery = search;
+    if (elements.searchInput) elements.searchInput.value = search;
+    applyFiltersAndRender();
+  }
+  syncHashFromState();
+
+  if (focusModel) {
+    // 矩阵渲染是异步的，留一帧再定位
+    await new Promise((resolve) => window.setTimeout(resolve, 120));
+    focusTableRow(focusModel);
+  }
+}
+
+// 分享卡片上的名次：优先用当前矩阵的展示顺序，其次用当前表格行序
+function resolveRank(model) {
+  const context = state.matrixContext;
+  if (context && Array.isArray(context.visibleModels)) {
+    const index = context.visibleModels.indexOf(model);
+    if (index >= 0) {
+      return {
+        label: t("share.rank.matrix"),
+        value: `#${index + 1} / ${context.visibleModels.length}`,
+      };
+    }
+  }
+  const first = state.filteredRows[0];
+  if (first && Array.isArray(first.cells)) {
+    const modelIndex = findModelColumnIndex(
+      state.headers,
+      state.filteredRows,
+      buildHeaderIndexMap(state.headers)
+    );
+    if (modelIndex >= 0) {
+      const index = state.filteredRows.findIndex(
+        (row) => String(row.cells[modelIndex] || "").trim() === model
+      );
+      if (index >= 0) {
+        return {
+          label: t("share.rank.current"),
+          value: `#${index + 1} / ${state.filteredRows.length}`,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+// 分享链接：保留当前类别/数据集，并把对比选择带过去
+function buildShareUrl(models = []) {
+  const params = new URLSearchParams();
+  if (state.currentCategory) params.set("category", state.currentCategory);
+  if (state.currentDatasetKey) params.set("dataset", state.currentDatasetKey);
+  if (models.length) params.set("compare", models.join(";"));
+  if (state.scoreScale === "raw" && scoreScaleApplicable()) params.set("percent", "0");
+  const base = `${window.location.origin}${window.location.pathname}`;
+  const hash = params.toString();
+  return hash ? `${base}#${hash}` : base;
+}
+
+// 打开总榜矩阵某个分数的明细抽屉
+function openScoreDetail(model, colLabel) {
+  const context = state.matrixContext;
+  if (!context) return;
+  const col = context.cols.find((entry) => entry.label === colLabel);
+  if (!col) return;
+  scoreDetail.open({ model, col });
 }
 
 function getDatasetDirectoryFromPath(path) {
@@ -2426,6 +2731,10 @@ function createMobileCard(row, layout, headerIndexMap, modelColumnIndex) {
 
   header.appendChild(titleGroup);
 
+  if (modelValue) {
+    header.appendChild(compare.createToggle(modelValue));
+  }
+
   if (row.isThink) {
     const badge = document.createElement("span");
     badge.className = "think-badge";
@@ -2725,21 +3034,25 @@ function matrixScoreClass(score, colLabel, min, max, range) {
 
 // 单个得分单元格（桌面矩阵与移动端卡片共用着色逻辑）
 // 色块改为单元格内的胶囊，单元格本身保持纸白，避免整格铺色压过数字；
-// 每列最高值额外加描边强调
+// 每列最高值额外加描边强调；胶囊本身是按钮，点击打开该子项的明细抽屉。
 function buildMatrixScoreCell(model, col, min, max, range, modelScores) {
   const td = document.createElement("td");
   const score = modelScores.get(model)[col.label];
   const cls = matrixScoreClass(score, col.label, min, max, range);
   if (cls) {
     const num = parseFloat(score);
-    const chip = document.createElement("span");
+    const chip = document.createElement("button");
+    chip.type = "button";
     chip.className = `matrix-score ${cls}`;
+    chip.dataset.scoreCell = "1";
+    chip.dataset.model = model;
+    chip.dataset.col = col.label;
     if (Number.isFinite(num) && range > 0 && num === max) {
       chip.classList.add("is-col-max");
     }
     chip.textContent = score;
+    chip.title = t("detail.openHint", { item: col.baseLabel || col.label, model });
     td.appendChild(chip);
-    td.title = `${col.label}: ${score}`;
     return td;
   }
   const num = parseFloat(score);
@@ -2792,6 +3105,7 @@ function createMatrixTable(models, activeCols, modelScores, colStats) {
   const tbody = document.createElement("tbody");
   models.forEach((model, modelIndex) => {
     const tr = document.createElement("tr");
+    tr.dataset.model = model;
     const tdModel = document.createElement("td");
     tdModel.className = "matrix-model-cell";
     const modelInner = document.createElement("div");
@@ -2803,6 +3117,7 @@ function createMatrixTable(models, activeCols, modelScores, colStats) {
     nameSpan.className = "model-cell-name";
     nameSpan.textContent = model;
     modelInner.appendChild(nameSpan);
+    modelInner.appendChild(compare.createToggle(model));
     tdModel.appendChild(modelInner);
     tr.appendChild(tdModel);
 
@@ -2825,6 +3140,7 @@ function renderMobileMatrix(container, models, activeCols, modelScores, colStats
   models.forEach((model) => {
     const card = document.createElement("article");
     card.className = "mobile-card mobile-card--code matrix-mobile-card";
+    card.dataset.model = model;
 
     const header = document.createElement("header");
     header.className = "mobile-card-header";
@@ -2837,13 +3153,18 @@ function renderMobileMatrix(container, models, activeCols, modelScores, colStats
     title.textContent = model;
     titleGroup.appendChild(title);
     header.appendChild(titleGroup);
+    header.appendChild(compare.createToggle(model));
     card.appendChild(header);
 
     const grid = document.createElement("div");
     grid.className = "matrix-mobile-grid";
     colStats.forEach(({ col, min, max, range }) => {
-      const chip = document.createElement("div");
+      const chip = document.createElement("button");
+      chip.type = "button";
       chip.className = "matrix-mobile-chip";
+      chip.dataset.scoreCell = "1";
+      chip.dataset.model = model;
+      chip.dataset.col = col.label;
       const score = modelScores.get(model)[col.label];
       const cls = matrixScoreClass(score, col.label, min, max, range);
       if (cls) {
@@ -2853,7 +3174,7 @@ function renderMobileMatrix(container, models, activeCols, modelScores, colStats
       }
       const label = document.createElement("span");
       label.className = "matrix-mobile-label";
-      label.textContent = col.label;
+      label.textContent = col.baseLabel || col.label;
       const value = document.createElement("span");
       value.className = "matrix-mobile-value";
       value.textContent = score || "—";
@@ -2905,6 +3226,11 @@ async function renderMatrix() {
           col: {
             label: formatMatrixColumnLabel(item.label, item.tier),
             baseLabel: translateDatasetTitle(item.label),
+            // 快照列没有对应的现行子项 CSV，只有当月得分
+            title: item.label,
+            csv: null,
+            datasetKey: null,
+            page: null,
             fullScore: Number(item.fullScore) || null,
             tier: item.tier === "advanced" ? "advanced" : "basic",
           },
@@ -2930,7 +3256,10 @@ async function renderMatrix() {
       columns.push({
         label,
         baseLabel: translateDatasetTitle(ds.title),
+        title: ds.title,
         csv: ds.csv,
+        datasetKey: buildDatasetKey(ds),
+        page: ds.page || null,
         fullScore: Number(ds.fullScore) || null,
         tier: ds.tier === "advanced" ? "advanced" : "basic",
       });
@@ -3109,6 +3438,18 @@ async function renderMatrix() {
   state.hasThinkColumn = false;
   state.hasModelColumn = true;
 
+  // 明细抽屉 / 对比 / 分享卡片共用这份上下文（含历史快照列）
+  state.matrixContext = {
+    datasetEntry,
+    snapshot,
+    cols: activeCols.map(({ col }) => col),
+    colStats,
+    modelScores,
+    modelRawScores,
+    scopedModels,
+    visibleModels: visibleModels.slice(),
+  };
+
   const dataset = state.manifest.find(
     (entry) => buildDatasetKey(entry) === state.currentDatasetKey
   );
@@ -3204,6 +3545,10 @@ function renderTable() {
   const tbody = document.createElement("tbody");
   state.filteredRows.forEach((row, rowIndex) => {
     const tr = document.createElement("tr");
+    const modelName = modelColumnIndex >= 0 ? String(row.cells[modelColumnIndex] ?? "").trim() : "";
+    if (modelName) {
+      tr.dataset.model = modelName;
+    }
     const family = modelColumnIndex >= 0 ? getModelFamily(row.cells[modelColumnIndex]) : "";
     if (family) {
       tr.dataset.family = family;
@@ -3236,6 +3581,9 @@ function renderTable() {
         name.className = "model-cell-name";
         name.textContent = displayValue;
         inner.appendChild(name);
+        if (modelName) {
+          inner.appendChild(compare.createToggle(modelName));
+        }
         td.appendChild(inner);
       } else {
         td.textContent = displayValue;
@@ -3258,6 +3606,7 @@ function renderTable() {
   });
 
   // 家族高亮：hover 某行时，点亮榜上所有同家族模型（橙色圆点，见 CSS）
+  // 同时把该模型在象限图上的散点圈出来（表格 ↔ 图表双向联动）
   let litFamily = null;
   const clearLitFamily = () => {
     if (litFamily === null) return;
@@ -3267,15 +3616,22 @@ function renderTable() {
   tbody.addEventListener("mouseover", (event) => {
     const tr = event.target.closest("tr");
     const family = tr && tr.dataset.family ? tr.dataset.family : null;
-    if (family === litFamily) return;
-    clearLitFamily();
-    if (family === null) return;
-    litFamily = family;
-    tbody
-      .querySelectorAll(`tr[data-family="${CSS.escape(family)}"]`)
-      .forEach((el) => el.classList.add("family-lit"));
+    if (family !== litFamily) {
+      clearLitFamily();
+      if (family !== null) {
+        litFamily = family;
+        tbody
+          .querySelectorAll(`tr[data-family="${CSS.escape(family)}"]`)
+          .forEach((el) => el.classList.add("family-lit"));
+      }
+    }
+    const model = tr && tr.dataset.model ? tr.dataset.model : null;
+    setChartHighlight(model ? new Set([model]) : null);
   });
-  tbody.addEventListener("mouseleave", clearLitFamily);
+  tbody.addEventListener("mouseleave", () => {
+    clearLitFamily();
+    setChartHighlight(null);
+  });
 
   // 成本局部对比：hover 某成本数字时，以上下 ±5 行为窗口，
   // 高于基准的标红、低于基准的标蓝，基准本身加粗；离开后整列恢复灰色
@@ -3854,6 +4210,22 @@ function chartLibraryReady() {
   return typeof window !== "undefined" && typeof window.Chart !== "undefined";
 }
 
+// 销毁象限图并清空图例/说明（数据不足以画图时用）
+function resetChart() {
+  if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
+  }
+  state.chartHighlight = null;
+  if (elements.chartCaption) {
+    elements.chartCaption.textContent = "";
+  }
+  if (elements.chartLegend) {
+    elements.chartLegend.hidden = true;
+    elements.chartLegend.textContent = "";
+  }
+}
+
 function renderChart() {
   if (!elements.chartCanvas || !elements.chartSection) return;
   if (!chartLibraryReady()) {
@@ -3863,13 +4235,7 @@ function renderChart() {
 
   const config = CATEGORY_CHART_CONFIG[state.currentCategory];
   if (state.view !== "board" || !config || state.filteredRows.length === 0) {
-    if (chartInstance) {
-      chartInstance.destroy();
-      chartInstance = null;
-    }
-    if (elements.chartCaption) {
-      elements.chartCaption.textContent = "";
-    }
+    resetChart();
     return;
   }
 
@@ -3908,13 +4274,7 @@ function renderChart() {
   const modelIndex = findChartModelIndex(state.headers);
 
   if (scoreIndex === -1 || metricIndex === -1 || modelIndex === -1) {
-    if (chartInstance) {
-      chartInstance.destroy();
-      chartInstance = null;
-    }
-    if (elements.chartCaption) {
-      elements.chartCaption.textContent = "";
-    }
+    resetChart();
     return;
   }
 
@@ -3926,7 +4286,7 @@ function renderChart() {
   const parseMetricValue = (value) => parseChartMetricValue(value, yAxisType);
 
   const chartData = state.filteredRows
-    .map((row) => {
+    .map((row, rowIndex) => {
       let xValue = parseMetricValue(row.cells[xAxisIndex]);
       let yValue = parseMetricValue(row.cells[yAxisIndex]);
       const modelName = row.cells[modelIndex] || "Unknown";
@@ -3955,6 +4315,7 @@ function renderChart() {
         x: xValue,
         y: yValue,
         label: modelName,
+        rowIndex,
         isThink: row.isThink,
         logoImage: getModelLogoImage(modelName),
       };
@@ -3962,13 +4323,7 @@ function renderChart() {
     .filter((item) => item !== null);
 
   if (chartData.length === 0) {
-    if (chartInstance) {
-      chartInstance.destroy();
-      chartInstance = null;
-    }
-    if (elements.chartCaption) {
-      elements.chartCaption.textContent = "";
-    }
+    resetChart();
     return;
   }
 
@@ -3983,6 +4338,51 @@ function renderChart() {
   // 分界一律取当前数据集的中位数：code_bench 子项满分不同（30/50/100），固定阈值不具可比性
   const quadrantX = medianX;
   const quadrantY = medianY;
+
+  // 屏幕象限归属：x 大于分界在右、y 大于分界在上（数据空间 y 越大越靠上）
+  // 键名与象限角标一致：tr / tl / br / bl
+  const quadrantOf = (point) =>
+    `${point.y >= quadrantY ? "t" : "b"}${point.x >= quadrantX ? "r" : "l"}`;
+  const quadrantCounts = { tl: 0, tr: 0, bl: 0, br: 0 };
+  const quadrantModels = { tl: [], tr: [], bl: [], br: [] };
+  chartData.forEach((point) => {
+    const key = quadrantOf(point);
+    quadrantCounts[key] += 1;
+    quadrantModels[key].push(point.label);
+  });
+  // 最优象限 = 高分 + 低指标；未交换坐标时在右下，交换后（指标在横轴）在左上
+  const bestRegion = swapped ? "tl" : "br";
+  const worstRegion = swapped ? "br" : "tl";
+  // i18n 键按语义定义（tr=高分高指标 / br=高分低指标 / tl=低分高指标 / bl=低分低指标），
+  // 这里换算成屏幕方位
+  const semanticLabels = {
+    tr: t(`chart.quad.${yAxisType}.tr`),
+    br: t(`chart.quad.${yAxisType}.br`),
+    tl: t(`chart.quad.${yAxisType}.tl`),
+    bl: t(`chart.quad.${yAxisType}.bl`),
+  };
+  const screenLabels = swapped
+    ? { tr: semanticLabels.tr, br: semanticLabels.tl, tl: semanticLabels.br, bl: semanticLabels.bl }
+    : semanticLabels;
+
+  // 中位数线标注：分数轴与指标轴各一条，数值按当前显示口径格式化
+  const formatMetricValue = (value) => {
+    if (yAxisType === "cost") {
+      return state.locale === "en-US" ? formatUsd(value) : `¥${formatAxisNumber(value)}`;
+    }
+    if (yAxisType === "token") return formatTokenTick(value);
+    return formatAxisNumber(value);
+  };
+  const formatScoreValue = (value) =>
+    scoreScaleFactor === 1
+      ? formatAxisNumber(value)
+      : `${formatAxisNumber(value)}%`;
+  const medianXLabel = t("chart.median.label", {
+    value: swapped ? formatMetricValue(quadrantX) : formatScoreValue(quadrantX),
+  });
+  const medianYLabel = t("chart.median.label", {
+    value: swapped ? formatScoreValue(quadrantY) : formatMetricValue(quadrantY),
+  });
 
   const ctx = elements.chartCanvas.getContext("2d");
   const chartTextColor = getCssVariable("--color-text", "#212428");
@@ -4025,6 +4425,18 @@ function renderChart() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      interaction: { mode: "nearest", intersect: true },
+      onHover: (event, activeElements) => {
+        const target = event?.native?.target;
+        if (target && target.style) {
+          target.style.cursor = activeElements && activeElements.length ? "pointer" : "default";
+        }
+      },
+      onClick: (event, activeElements) => {
+        if (!activeElements || !activeElements.length) return;
+        const point = chartData[activeElements[0].index];
+        if (point) focusTableRow(point.label);
+      },
       plugins: {
         legend: {
           display: false,
@@ -4036,6 +4448,10 @@ function renderChart() {
           borderColor: chartGridColor,
           borderWidth: 1,
           callbacks: {
+            title: (items) => {
+              const point = items[0]?.raw;
+              return point ? point.label : "";
+            },
             label: (context) => {
               const point = context.raw;
               const metricValue = swapped ? point.x : point.y;
@@ -4043,14 +4459,17 @@ function renderChart() {
                 yAxisType === "cost"
                   ? state.locale === "en-US"
                     ? formatUsd(metricValue)
-                    : `¥${metricValue}`
+                    : `¥${formatAxisNumber(metricValue)}`
                   : yAxisType === "token"
-                    ? Number(metricValue).toLocaleString("en-US")
-                    : `${metricValue}`;
+                    ? formatTokenTick(metricValue)
+                    : formatAxisNumber(metricValue);
+              const scoreText = formatScoreValue(swapped ? point.y : point.x);
+              const region = quadrantOf(point);
               return [
-                `${t("chart.tooltip.model")}: ${point.label}`,
-                `${chartXLabel}: ${swapped ? metricText : point.x}`,
-                `${chartYLabel}: ${swapped ? point.y : metricText}`,
+                `${t("chart.tooltip.rank")}: #${point.rowIndex + 1}/${state.filteredRows.length}`,
+                `${chartXLabel}: ${swapped ? metricText : scoreText}`,
+                `${chartYLabel}: ${swapped ? scoreText : metricText}`,
+                `${t("chart.tooltip.quadrant")}: ${screenLabels[region]}`,
               ];
             },
           },
@@ -4058,33 +4477,34 @@ function renderChart() {
         quadrants: {
           medianX: quadrantX,
           medianY: quadrantY,
-          sweetBg: getCssVariable("--color-chart-quadrant-sweet", "rgba(58, 107, 79, 0.05)"),
-          secondBg:
-            yAxisType === "cost" || yAxisType === "token"
-              ? getCssVariable("--color-chart-quadrant-second", "rgba(34, 197, 94, 0.14)")
-              : null,
+          medianXLabel,
+          medianYLabel,
+          bestRegion,
+          worstRegion,
+          bestBg: getCssVariable("--color-chart-quadrant-sweet", "rgba(58, 107, 79, 0.055)"),
+          worstBg: getCssVariable("--color-chart-quadrant-worst", "rgba(158, 59, 50, 0.045)"),
           lineColor: getCssVariable("--color-chart-median-line", "rgba(111, 108, 101, 0.75)"),
           labelColor: getCssVariable("--color-chart-quadrant-label", "rgba(111, 108, 101, 0.9)"),
-          // 交换坐标后象限含义随之旋转：右上↔右下、左上↔左下
-          labels: swapped
-            ? {
-                tr: t(`chart.quad.${yAxisType}.tr`),
-                br: t(`chart.quad.${yAxisType}.tl`),
-                tl: t(`chart.quad.${yAxisType}.br`),
-                bl: t(`chart.quad.${yAxisType}.bl`),
-              }
-            : {
-                tr: t(`chart.quad.${yAxisType}.tr`),
-                br: t(`chart.quad.${yAxisType}.br`),
-                tl: t(`chart.quad.${yAxisType}.tl`),
-                bl: t(`chart.quad.${yAxisType}.bl`),
-              },
+          tagBg: chartPanelColor,
+          // 象限角标用屏幕方位，语义由 screenLabels 换算
+          labels: screenLabels,
+          counts: quadrantCounts,
         },
         pointLabels: {
           display: true,
           fontSize: 11,
           thinkColor: chartThinkBorder,
           defaultColor: chartDefaultBorder,
+          haloColor: chartPanelColor,
+          highlight: state.chartHighlight,
+        },
+        hoverGuide: {
+          display: true,
+          highlight: state.chartHighlight,
+          highlightColor: chartDefaultBorder,
+          activeColor: chartDefaultBorder,
+          guideColor: getCssVariable("--color-chart-median-line", "rgba(111, 108, 101, 0.55)"),
+          haloColor: chartPanelColor,
         },
         modelLogoPoints: {
           display: true,
@@ -4140,10 +4560,111 @@ function renderChart() {
         },
       },
     },
-    plugins: [quadrantPlugin, modelLogoPointsPlugin, pointLabelsPlugin],
+    plugins: [quadrantPlugin, modelLogoPointsPlugin, pointLabelsPlugin, hoverGuidePlugin],
   });
 
   if (elements.chartCaption) {
     elements.chartCaption.textContent = t(`chart.caption.${yAxisType}`);
+  }
+
+  renderQuadrantLegend({
+    labels: screenLabels,
+    counts: quadrantCounts,
+    models: quadrantModels,
+    bestRegion,
+    worstRegion,
+    hint: t("chart.hint.click"),
+  });
+}
+
+// 象限图例：四个象限的名称 + 模型数，hover 时在图上与表格里同时高亮该象限的模型
+function renderQuadrantLegend({ labels, counts, models, bestRegion, worstRegion, hint }) {
+  const container = elements.chartLegend;
+  if (!container) return;
+  container.textContent = "";
+
+  const order = ["tl", "tr", "bl", "br"];
+  order.forEach((key) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chart-legend-chip";
+    if (key === bestRegion) chip.classList.add("is-best");
+    if (key === worstRegion) chip.classList.add("is-worst");
+
+    const name = document.createElement("span");
+    name.className = "chart-legend-name";
+    name.textContent = labels[key] || key;
+
+    const count = document.createElement("span");
+    count.className = "chart-legend-count";
+    count.textContent = String(counts[key] ?? 0);
+
+    chip.appendChild(name);
+    chip.appendChild(count);
+    chip.title = (models[key] || []).join("\n") || labels[key] || "";
+
+    const names = models[key] || [];
+    const enter = () => {
+      setChartHighlight(new Set(names));
+      highlightTableRows(new Set(names));
+    };
+    const leave = () => {
+      setChartHighlight(null);
+      highlightTableRows(null);
+    };
+    chip.addEventListener("mouseenter", enter);
+    chip.addEventListener("focus", enter);
+    chip.addEventListener("mouseleave", leave);
+    chip.addEventListener("blur", leave);
+    container.appendChild(chip);
+  });
+
+  if (hint) {
+    const note = document.createElement("span");
+    note.className = "chart-legend-hint";
+    note.textContent = hint;
+    container.appendChild(note);
+  }
+  container.hidden = false;
+}
+
+// 图表高亮集合（表格行 hover / 图例 hover 共用），仅重绘不重建图表
+function setChartHighlight(labels) {
+  const next = labels && labels.size ? labels : null;
+  const previous = state.chartHighlight;
+  if (next === previous) return;
+  if (next && previous && next.size === previous.size && [...next].every((n) => previous.has(n))) {
+    return;
+  }
+  state.chartHighlight = next;
+  if (chartInstance) {
+    chartInstance.options.plugins.pointLabels.highlight = next;
+    chartInstance.options.plugins.hoverGuide.highlight = next;
+    chartInstance.update("none");
+  }
+}
+
+// 表格里高亮一组模型行（图例 hover 用）；names 为 null 时清除
+function highlightTableRows(names) {
+  const container = elements.tableContainer;
+  if (!container) return;
+  container.querySelectorAll("tbody tr[data-model]").forEach((tr) => {
+    tr.classList.toggle("row-lit", Boolean(names && names.has(tr.dataset.model)));
+  });
+}
+
+// 点击散点：滚动到对应表格行并闪烁提示
+function focusTableRow(modelName) {
+  const container = elements.tableContainer;
+  if (!container) return;
+  const rows = container.querySelectorAll("tbody tr[data-model]");
+  for (const tr of rows) {
+    if (tr.dataset.model !== modelName) continue;
+    tr.scrollIntoView({ behavior: "smooth", block: "center" });
+    tr.classList.remove("row-flash");
+    void tr.offsetWidth; // 强制重排以重新触发动画
+    tr.classList.add("row-flash");
+    setChartHighlight(new Set([modelName]));
+    return;
   }
 }
