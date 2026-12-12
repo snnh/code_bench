@@ -30,6 +30,7 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 
 | 模型 |
 | --- |
+| gpt-6.3-astra(high) |
 | deepseek-flash-1017(max) |
 | minimax-m4(max) |
 | hy4(high) |
