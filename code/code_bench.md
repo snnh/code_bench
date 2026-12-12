@@ -80,9 +80,10 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 ## 声明
 
 0. full项目主要反映模型从0到1的理解用户需求，规划和开发能力
-1. 本bench由 github 用户 [snnh](https://github.com/snnh) 版权所有。
-2. 接受模型送测(只是为了多体验更多模型)
-3. 欢迎赞助token
+1. cowork主要考验模型的意图理解、工作辅助和品味审美
+2. 本bench由 github 用户 [snnh](https://github.com/snnh) 版权所有。
+3. 接受模型送测(只是为了多体验更多模型)
+4. 欢迎赞助token
 
 ---
 

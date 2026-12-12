@@ -13,7 +13,7 @@
         {
           "title": "声明",
           "id": "statement",
-          "html": "<ol class=\"doc-list\"><li>full项目主要反映模型从0到1的理解用户需求，规划和开发能力</li><li>本bench由 github 用户 <a href=\"https://github.com/snnh\">snnh</a> 版权所有。</li><li>接受模型送测(只是为了多体验更多模型)</li><li>欢迎赞助token</li></ol>"
+          "html": "<ol class=\"doc-list\"><li>full项目主要反映模型从0到1的理解用户需求，规划和开发能力</li><li>cowork主要考验模型的意图理解、工作辅助和品味审美</li><li>本bench由 github 用户 <a href=\"https://github.com/snnh\">snnh</a> 版权所有。</li><li>接受模型送测(只是为了多体验更多模型)</li><li>欢迎赞助token</li></ol>"
         },
         {
           "title": "致谢",
