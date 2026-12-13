@@ -2,7 +2,7 @@
 // 数据来源：state.matrixContext（最近一次矩阵渲染的列、得分与统计），
 // 以及子项 CSV（仅实时月榜的列有；历史快照列只有当月得分）。
 
-import { createOverlayButton } from "./overlay.js?v=20261207-compare-stats";
+import { createOverlayButton } from "./overlay.js?v=20261213-cost-index";
 
 const MODEL_HEADER_CANDIDATES = ["模型", "Model", "方案", "最佳方案"];
 
@@ -221,6 +221,18 @@ export function createScoreDetail(ctx) {
             label: getHeaderLabel(field.header),
             value: formatCellForDisplay(field.header, field.value),
           }));
+      }
+      // 现行子项额外补充前端计算的性价比 / 性效比（不写在 CSV 里）
+      if (row && typeof ctx.buildIndexFields === "function") {
+        const extra = ctx.buildIndexFields(headers, row, col.datasetKey);
+        if (extra.length) {
+          fields = fields.concat(
+            extra.map((field) => ({
+              label: getHeaderLabel(field.header),
+              value: field.value,
+            }))
+          );
+        }
       }
     } catch (error) {
       console.warn("Unable to load sub-item detail:", error);

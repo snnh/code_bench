@@ -2,7 +2,7 @@
 // 面板包含「各子项得分」（总榜跨子项；当前为矩阵时取矩阵实际列）与「当前数据集」两张表，
 // 以及一张按子项分组的百分制条形图。
 
-import { createOverlayButton } from "./overlay.js?v=20261207-compare-stats";
+import { createOverlayButton } from "./overlay.js?v=20261213-cost-index";
 
 const MAX_MODELS = 4;
 const MODEL_HEADER_CANDIDATES = ["模型", "Model", "方案", "最佳方案"];
@@ -198,12 +198,27 @@ export function createModelCompare(ctx) {
       if (isMissingCell(value)) return;
       meta.push(`${getHeaderLabel(header)} ${formatCellForDisplay(header, value)}`);
     });
+    // 性价比 / 性效比是前端派生值，CSV 里没有对应列，这里补进同一行备注
+    const indices = computeIndices(headers, row);
+    indices.forEach((item) => {
+      if (item.value !== "—") meta.push(`${item.label} ${item.value}`);
+    });
     return meta;
+  }
+
+  // 两个指数的展示文本（基于原始 CSV 行计算，随成本口径变化）
+  function computeIndices(headers, row) {
+    if (!row || typeof ctx.computeRowIndexes !== "function") return [];
+    const parsed = ctx.computeRowIndexes(headers, row);
+    return [
+      { label: t("table.header.perfIndex"), value: ctx.formatIndexValue(parsed.perf) },
+      { label: t("table.header.effIndex"), value: ctx.formatIndexValue(parsed.eff) },
+    ];
   }
 
   // 成本 / token 的数值版本：分享卡片要把各子项按模型求和
   function extractStats(headers, row, skipIndex) {
-    const stats = { cost: null, tokens: null };
+    const stats = { cost: null, tokens: null, indices: [] };
     headers.forEach((header, index) => {
       if (index === skipIndex) return;
       const value = String(row[index] ?? "").trim();
@@ -233,6 +248,11 @@ export function createModelCompare(ctx) {
         }
       }
     });
+    // 分享卡第二行要带两个指数（缺失的置空，由绘制层跳过）
+    stats.indices = computeIndices(headers, row).map((item) => ({
+      label: item.label,
+      value: item.value === "—" ? "" : item.value,
+    }));
     return stats;
   }
 

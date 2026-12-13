@@ -6,11 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261207-compare-stats";
-import { createOverlay } from "./overlay.js?v=20261207-compare-stats";
-import { createScoreDetail } from "./score-detail.js?v=20261207-compare-stats";
-import { createModelCompare } from "./model-compare.js?v=20261207-compare-stats";
-import { createShareCard } from "./share-card.js?v=20261207-compare-stats";
+} from "./i18n.js?v=20261213-cost-index";
+import { createOverlay } from "./overlay.js?v=20261213-cost-index";
+import { createScoreDetail } from "./score-detail.js?v=20261213-cost-index";
+import { createModelCompare } from "./model-compare.js?v=20261213-cost-index";
+import { createShareCard } from "./share-card.js?v=20261213-cost-index";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -85,6 +85,8 @@ const HEADER_TRANSLATIONS = {
   "token(不算缓存)": "table.header.tokensExclCache",
   输出token: "table.header.outputTokens",
   缓存: "table.header.cache",
+  性价比: "table.header.perfIndex",
+  性效比: "table.header.effIndex",
   接入渠道: "table.header.accessChannel",
   接入方式: "table.header.accessMethod",
   排名: "table.header.rank",
@@ -127,6 +129,120 @@ const VALID_COUNTRY_FILTERS = new Set(["all", "china", "usa", "other"]);
 // 默认百分制（子项满分不同，百分制更利于横向比较）；URL 用 percent=0 记录“原始分”
 const DEFAULT_SCORE_SCALE = "percent";
 const VALID_SCORE_SCALES = new Set(["raw", "percent"]);
+
+/* ---------------- 性价比 / 性效比（仅 code_detail 现行子项） ----------------
+ * 含金量曲线：越往上越值钱，但增速分段变化
+ *   0~40   斜率 0.9  基础分大体人人都有，不计满额
+ *   40~70  斜率 2    实力区间，拉开差距
+ *   70+    起始斜率 1.5 的对数，继续增值但逐渐放缓（避免顶尖分线性膨胀）
+ * 两个指数都以“含金量”为分子，分母分别是成本（元）与输出 token。
+ */
+const SCORE_VALUE_BASE = 40;
+const SCORE_VALUE_RAMP = 70;
+const SCORE_VALUE_BASE_RATIO = 0.9;
+const SCORE_VALUE_RAMP_SLOPE = 2;
+const SCORE_VALUE_LOG_SLOPE = 1.5;
+const SCORE_VALUE_LOG_SCALE = 5;
+// 断点处的锚定值：f(40)=36、f(70)=96，保证曲线连续、无跳变
+const SCORE_VALUE_BASE_ANCHOR = SCORE_VALUE_BASE * SCORE_VALUE_BASE_RATIO;
+const SCORE_VALUE_RAMP_ANCHOR =
+  SCORE_VALUE_BASE_ANCHOR + SCORE_VALUE_RAMP_SLOPE * (SCORE_VALUE_RAMP - SCORE_VALUE_BASE);
+
+const INDEX_CATEGORY = "code_detail";
+const INDEX_PERF_HEADER = "性价比";
+const INDEX_EFF_HEADER = "性效比";
+const INDEX_COST_HEADER = "成本(折算API价格)";
+const INDEX_SUBSCRIPTION_HEADER = "订阅折算";
+const INDEX_TOKEN_HEADER = "输出token";
+// 性效比分母要扣掉“每个模型都必然消耗”的基础 token，否则啰嗦模型占便宜
+const INDEX_TOKEN_BASELINE = 10000;
+const INDEX_PERF_DIVISOR = 100;
+const INDEX_EFF_DIVISOR = 10;
+// 无订阅价时按 API 价 0.4x 推定（与 md 中 mplan 订阅倍率一致）
+const INDEX_SUBSCRIPTION_FALLBACK = 0.4;
+const DEFAULT_COST_BASE = "api";
+const VALID_COST_BASES = new Set(["api", "sub"]);
+// 对数色阶的映射区间：0.001 ~ 1（含金量量级横跨两个数量级）
+const INDEX_COLOR_MIN = 0.001;
+const INDEX_COLOR_MAX = 1;
+
+function scoreValue(score) {
+  if (!Number.isFinite(score)) return null;
+  const value = Math.max(0, score);
+  if (value <= SCORE_VALUE_BASE) return SCORE_VALUE_BASE_RATIO * value;
+  if (value <= SCORE_VALUE_RAMP) {
+    return SCORE_VALUE_BASE_ANCHOR + SCORE_VALUE_RAMP_SLOPE * (value - SCORE_VALUE_BASE);
+  }
+  return (
+    SCORE_VALUE_RAMP_ANCHOR +
+    SCORE_VALUE_LOG_SLOPE *
+      SCORE_VALUE_LOG_SCALE *
+      Math.log(1 + (value - SCORE_VALUE_RAMP) / SCORE_VALUE_LOG_SCALE)
+  );
+}
+
+// 从一行原始单元格里取出计算指数所需的分母（成本口径随 state.costBasis 切换）
+function readIndexInputs(headers, cells) {
+  const read = (header) => {
+    const index = headers.indexOf(header);
+    return index === -1 ? null : String(cells[index] ?? "").trim();
+  };
+  return {
+    score: parseFloat(read(SCORE_HEADER_NAME)),
+    apiCost: parseCostValue(read(INDEX_COST_HEADER)),
+    subscription: parseCostValue(read(INDEX_SUBSCRIPTION_HEADER)),
+    tokens: parseTokenValue(read(INDEX_TOKEN_HEADER)),
+  };
+}
+
+// 性价比 = 含金量 / 成本 / 100；性效比 = 含金量 × 100 / (输出token − 10k)
+// 返回 null 表示该分母不可用（缺测 / 低于基础 token），界面显示 “—”
+function computeRowIndexes(headers, cells) {
+  const { score, apiCost, subscription, tokens } = readIndexInputs(headers, cells);
+  const value = scoreValue(score);
+
+  let cost = state.costBasis === "sub" ? subscription : apiCost;
+  let estimated = false;
+  if (!Number.isFinite(cost) && state.costBasis === "sub" && Number.isFinite(apiCost)) {
+    cost = apiCost * INDEX_SUBSCRIPTION_FALLBACK;
+    estimated = cost > 0;
+  }
+
+  const perf =
+    Number.isFinite(value) && Number.isFinite(cost) && cost > 0
+      ? {
+          value: value / INDEX_PERF_DIVISOR / cost,
+          estimated,
+        }
+      : null;
+  const eff =
+    Number.isFinite(value) && Number.isFinite(tokens) && tokens > INDEX_TOKEN_BASELINE
+      ? {
+          // 先算“每千 token 的含金量”，再除以 10 收敛到与性价比同一量级
+          value:
+            value / ((tokens - INDEX_TOKEN_BASELINE) / 1000) / INDEX_EFF_DIVISOR,
+          estimated: false,
+        }
+      : null;
+
+  return { perf, eff };
+}
+
+// 统一展示格式：3 位小数，推定值（0.4x 兜底）前缀 ≈
+function formatIndexValue(entry) {
+  if (!entry || !Number.isFinite(entry.value)) return "—";
+  return `${entry.estimated ? "≈" : ""}${entry.value.toFixed(3)}`;
+}
+
+// 对数色阶：把 0.001~1 的指数映射到 0~1 的背景浓度
+function indexColorWeight(value) {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  const clamped = Math.min(Math.max(value, INDEX_COLOR_MIN), INDEX_COLOR_MAX);
+  const ratio =
+    (Math.log10(clamped) - Math.log10(INDEX_COLOR_MIN)) /
+    (Math.log10(INDEX_COLOR_MAX) - Math.log10(INDEX_COLOR_MIN));
+  return Math.min(1, Math.max(0, ratio));
+}
 const SCORE_HEADER_NAME = "积分";
 const MOBILE_BREAKPOINT_PX = 768;
 const MODEL_HEADER_CANDIDATES = ["模型", "Model", "方案", "最佳方案", "Language"];
@@ -691,6 +807,8 @@ const MOBILE_CARD_LAYOUTS = {
       ["token(不算缓存)", "输出token", "token", "Token", "平均Token"],
       ["缓存"],
       ["订阅折算"],
+      ["性价比"],
+      ["性效比"],
     ],
   },
   logic: {
@@ -786,6 +904,8 @@ const state = {
   countryFilter: DEFAULT_COUNTRY_FILTER,
   hasModelColumn: false,
   scoreScale: DEFAULT_SCORE_SCALE,
+  // 性价比指数的成本口径：api = 折算 API 价（默认），sub = 订阅折算
+  costBasis: DEFAULT_COST_BASE,
   // 当前非矩阵数据集的满分（datasets.json 的 fullScore），无则为 null
   activeFullScore: null,
   sort: { columnIndex: null, direction: null },
@@ -822,6 +942,9 @@ const elements = {
   scoreScaleControl: document.getElementById("scoreScaleControl"),
   scoreScaleSelect: document.getElementById("scoreScaleSelect"),
   scoreScaleLabel: document.getElementById("scoreScaleLabel"),
+  costBasisControl: document.getElementById("costBasisControl"),
+  costBasisSelect: document.getElementById("costBasisSelect"),
+  costBasisLabel: document.getElementById("costBasisLabel"),
   tableStickyScope: document.getElementById("tableStickyScope"),
   tableContainer: document.getElementById("tableContainer"),
   tableNote: document.getElementById("tableNote"),
@@ -885,6 +1008,16 @@ const featureContext = {
   resolveRank,
   buildShareUrl,
   onChange: () => syncHashFromState(),
+  // 性价比 / 性效比：抽屉、对比弹层、分享卡共用同一套计算
+  scoreValue,
+  computeRowIndexes,
+  formatIndexValue,
+  buildIndexFields,
+  indexColumnsActive,
+  costBasisLabel: () =>
+    state.costBasis === "sub"
+      ? t("controls.costBasis.option.sub")
+      : t("controls.costBasis.option.api"),
 };
 const compare = createModelCompare(featureContext);
 const shareCard = createShareCard(featureContext);
@@ -1041,6 +1174,20 @@ function updateStaticCopy() {
         { value: "raw", label: t("controls.scoreScale.option.raw") },
       ],
       state.scoreScale
+    );
+  }
+  if (elements.costBasisLabel) {
+    elements.costBasisLabel.textContent = t("controls.costBasis.label");
+  }
+  if (elements.costBasisSelect) {
+    elements.costBasisSelect.setAttribute("aria-label", t("controls.costBasis.aria"));
+    setSelectOptions(
+      elements.costBasisSelect,
+      [
+        { value: "api", label: t("controls.costBasis.option.api") },
+        { value: "sub", label: t("controls.costBasis.option.sub") },
+      ],
+      state.costBasis
     );
   }
   if (elements.searchInput) {
@@ -1295,6 +1442,11 @@ function parseScoreScaleParam(value) {
   return DEFAULT_SCORE_SCALE;
 }
 
+// basis=sub → 性价比按订阅折算；缺省 → 折算 API 价
+function parseCostBasisParam(value) {
+  return VALID_COST_BASES.has(value) ? value : DEFAULT_COST_BASE;
+}
+
 function parseHashState(rawHash = window.location.hash) {
   const hash = String(rawHash || "").replace(/^#/, "");
   const params = new URLSearchParams(hash);
@@ -1309,6 +1461,7 @@ function parseHashState(rawHash = window.location.hash) {
     countryFilter: normalizeCountryFilter((params.get("country") || "").trim()),
     searchQuery: (params.get("search") || "").trim(),
     scoreScale: parseScoreScaleParam(params.get("percent")),
+    costBasis: parseCostBasisParam(params.get("basis")),
     // 对比选择：模型名用 ; 分隔（模型名本身不含分号）
     compare: (params.get("compare") || "")
       .split(";")
@@ -1361,6 +1514,9 @@ function buildHashFromState() {
   }
   if (state.scoreScale === "raw" && scoreScaleApplicable()) {
     params.set("percent", "0");
+  }
+  if (state.costBasis === "sub" && indexColumnsActive()) {
+    params.set("basis", "sub");
   }
   const compared = compare.list();
   if (compared.length) {
@@ -1450,6 +1606,11 @@ async function applyStateFromHash(rawHash = window.location.hash) {
     if (elements.scoreScaleSelect) {
       elements.scoreScaleSelect.value = hashState.scoreScale;
     }
+
+    state.costBasis = hashState.costBasis;
+    // 深链里的口径要在载入后重算，否则首屏仍按默认 API 价计算
+    refreshIndexCells();
+    updateCostBasisControl();
 
     compare.setFromList(hashState.compare);
     applyFiltersAndRender();
@@ -1799,6 +1960,18 @@ function updateScoreScaleControl() {
   }
 }
 
+// 成本口径下拉只在现行子项（含性价比指数列）时出现
+function updateCostBasisControl() {
+  const applicable = indexColumnsActive() && state.headers.includes(INDEX_PERF_HEADER);
+  if (elements.costBasisSelect) {
+    elements.costBasisSelect.disabled = !applicable;
+    elements.costBasisSelect.value = state.costBasis;
+  }
+  if (elements.costBasisControl) {
+    elements.costBasisControl.hidden = !applicable;
+  }
+}
+
 function bindEventHandlers() {
   if (elements.categoryNav) {
     elements.categoryNav.addEventListener("click", async (event) => {
@@ -1850,6 +2023,20 @@ function bindEventHandlers() {
     applyFiltersAndRender();
     syncHashFromState();
   });
+
+  if (elements.costBasisSelect) {
+    elements.costBasisSelect.addEventListener("change", (event) => {
+      const next = VALID_COST_BASES.has(event.target.value)
+        ? event.target.value
+        : DEFAULT_COST_BASE;
+      if (next === state.costBasis) return;
+      state.costBasis = next;
+      // 只改性价比的分母：两个价格列始终照原样展示
+      refreshIndexCells();
+      applyFiltersAndRender();
+      syncHashFromState();
+    });
+  }
 
   if (elements.yAxisSelect) {
     elements.yAxisSelect.addEventListener("change", () => {
@@ -2151,6 +2338,9 @@ async function loadDatasetByKey(key) {
     };
   });
 
+  // 现行子项额外注入「性价比 / 性效比」两个派生列（前端计算，不落 CSV）
+  attachIndexColumns();
+
   // 数据集的默认序为“中位分数”降序（无该列则不排序）
   const medianScoreIndex = displayHeaders.indexOf("中位分数");
   if (medianScoreIndex !== -1) {
@@ -2162,6 +2352,64 @@ async function loadDatasetByKey(key) {
   elements.searchInput.disabled = false;
   updateMeta(dataset);
   updateScoreScaleControl();
+  updateCostBasisControl();
+}
+
+// 性价比 / 性效比：只对 code_detail 现行子项的明细表注入两个派生列
+// （不写入 CSV：口径调整时不必重跑生成器，也不在数据源里留下历史脏值）
+function indexColumnsActive() {
+  return state.currentCategory === INDEX_CATEGORY;
+}
+
+// 某个数据集（按 key）是否属于现行子项；未给 key 时退回当前类别
+function indexDatasetApplicable(datasetKey) {
+  if (!datasetKey) return indexColumnsActive();
+  const dataset = state.manifest.find((entry) => buildDatasetKey(entry) === datasetKey);
+  return Boolean(dataset && dataset.category === INDEX_CATEGORY);
+}
+
+function attachIndexColumns() {
+  if (!indexColumnsActive() || !state.headers.length) return;
+  if (state.headers.includes(INDEX_PERF_HEADER)) {
+    refreshIndexCells();
+    return;
+  }
+  const anchors = [INDEX_TOKEN_HEADER, "缓存"]
+    .map((header) => state.headers.indexOf(header))
+    .filter((index) => index !== -1);
+  const insertAt = anchors.length ? Math.max(...anchors) + 1 : state.headers.length;
+  state.headers.splice(insertAt, 0, INDEX_PERF_HEADER, INDEX_EFF_HEADER);
+  state.rows.forEach((row) => row.cells.splice(insertAt, 0, "—", "—"));
+  refreshIndexCells();
+}
+
+// 成本口径或数据变化后重算两列（就地改写单元格，排序/筛选/卡片共用同一份数据）
+function refreshIndexCells() {
+  const perfIndex = state.headers.indexOf(INDEX_PERF_HEADER);
+  const effIndex = state.headers.indexOf(INDEX_EFF_HEADER);
+  if (perfIndex === -1 || effIndex === -1) return;
+  state.rows.forEach((row) => {
+    const { perf, eff } = computeRowIndexes(state.headers, row.cells);
+    row.cells[perfIndex] = formatIndexValue(perf);
+    row.cells[effIndex] = formatIndexValue(eff);
+  });
+}
+
+// 明细抽屉 / 对比弹层 / 分享卡都直接用原始 CSV 行计算，避免依赖表格单元格
+// datasetKey 用于在总榜抽屉里判断“这一列是不是现行子项”（总榜本身不出指数）
+function buildIndexFields(headers, row, datasetKey) {
+  if (!indexDatasetApplicable(datasetKey)) return [];
+  const { perf, eff } = computeRowIndexes(headers, row);
+  const fields = [];
+  const perfText = formatIndexValue(perf);
+  const effText = formatIndexValue(eff);
+  if (perfText !== "—") {
+    fields.push({ header: INDEX_PERF_HEADER, value: perfText });
+  }
+  if (effText !== "—") {
+    fields.push({ header: INDEX_EFF_HEADER, value: effText });
+  }
+  return fields;
 }
 
 function buildDatasetKey(dataset) {
@@ -2239,6 +2487,7 @@ function buildShareUrl(models = []) {
   if (state.currentDatasetKey) params.set("dataset", state.currentDatasetKey);
   if (models.length) params.set("compare", models.join(";"));
   if (state.scoreScale === "raw" && scoreScaleApplicable()) params.set("percent", "0");
+  if (state.costBasis === "sub" && indexColumnsActive()) params.set("basis", "sub");
   const base = `${window.location.origin}${window.location.pathname}`;
   const hash = params.toString();
   return hash ? `${base}#${hash}` : base;
@@ -3511,6 +3760,9 @@ function renderTable() {
     (entry) => buildDatasetKey(entry) === state.currentDatasetKey
   );
   if (current && current.type === "matrix") {
+    // 矩阵没有明细表头，但表下的说明/声明要跟着一起换，避免残留上一个数据集的文案
+    renderTableNote();
+    renderTableDisclaimer();
     renderMatrix();
     return;
   }
@@ -3541,6 +3793,10 @@ function renderTable() {
   const chartConfig = CATEGORY_CHART_CONFIG[state.currentCategory];
   const costHeader = chartConfig ? resolveChartColumn(chartConfig, "cost") : null;
   const costColumnIndex = costHeader ? state.headers.indexOf(costHeader) : -1;
+  // 性价比 / 性效比列：底色按指数对数值着色（列内不归一，跨子项也可读）
+  const indexColumnIndices = [INDEX_PERF_HEADER, INDEX_EFF_HEADER]
+    .map((header) => state.headers.indexOf(header))
+    .filter((index) => index !== -1);
 
   const table = document.createElement("table");
   const thead = document.createElement("thead");
@@ -3590,6 +3846,13 @@ function renderTable() {
         const costNumber = parseSortableNumber(cell);
         if (costNumber !== null) {
           td.dataset.cost = String(costNumber);
+        }
+      }
+      if (indexColumnIndices.includes(columnIndex)) {
+        td.classList.add("index-cell");
+        const indexNumber = parseSortableNumber(cell);
+        if (indexNumber !== null) {
+          td.style.setProperty("--index-weight", indexColorWeight(indexNumber).toFixed(3));
         }
       }
       const displayValue = cell ? formatCellForDisplay(state.headers[columnIndex], cell) : "—";
@@ -3727,11 +3990,55 @@ function renderTableNote() {
     state.scoreScale === "percent" &&
     scoreScaleApplicable() &&
     state.filteredRows.length > 0;
-  note.hidden = !percentActive;
+  const indexActive =
+    indexColumnsActive() &&
+    state.headers.includes(INDEX_PERF_HEADER) &&
+    state.filteredRows.length > 0;
+  note.hidden = !percentActive && !indexActive;
   note.innerHTML = "";
   if (percentActive) {
-    note.textContent = t("percent.note");
+    const line = document.createElement("p");
+    line.textContent = t("percent.note");
+    note.appendChild(line);
   }
+  if (indexActive) {
+    note.appendChild(buildIndexNote());
+  }
+}
+
+// 两个指数的口径说明：一行摘要常驻，完整公式折叠在 details 里
+function buildIndexNote() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "index-note";
+
+  const costLabel =
+    state.costBasis === "sub"
+      ? t("controls.costBasis.option.sub")
+      : t("controls.costBasis.option.api");
+  const summary = document.createElement("p");
+  summary.className = "index-note-summary";
+  summary.textContent = t("index.note.summary", { cost: costLabel });
+  wrapper.appendChild(summary);
+
+  const details = document.createElement("details");
+  details.className = "index-note-details";
+  const toggle = document.createElement("summary");
+  toggle.textContent = t("index.note.toggle");
+  details.appendChild(toggle);
+
+  const body = document.createElement("div");
+  body.className = "index-note-body";
+  t("index.note.detail")
+    .split("\n")
+    .filter(Boolean)
+    .forEach((line) => {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = line;
+      body.appendChild(paragraph);
+    });
+  details.appendChild(body);
+  wrapper.appendChild(details);
+  return wrapper;
 }
 
 function toggleSort(columnIndex) {

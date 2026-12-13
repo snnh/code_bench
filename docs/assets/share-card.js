@@ -2,7 +2,7 @@
 // 卡片固定使用浅色「纸感」配色，便于直接贴到社交平台；数据分别来自
 // compare.collectItems（模型对比）与当前数据集（榜单，含搜索/国家筛选后的顺序）。
 
-import { createOverlayButton } from "./overlay.js?v=20261207-compare-stats";
+import { createOverlayButton } from "./overlay.js?v=20261213-cost-index";
 
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 675;
@@ -224,6 +224,10 @@ export function createShareCard(ctx) {
     const tokens = stats.tokens?.display || stats.tokens?.raw;
     if (cost) parts.push(cost);
     if (tokens) parts.push(tokens);
+    // 现行子项追加「性价比 x · 性效比 y」，与表格同口径（含 0.4x 推定的 ≈ 标记）
+    (stats.indices || []).forEach((item) => {
+      if (item?.value) parts.push(`${item.label} ${item.value}`);
+    });
     return parts.join(" · ");
   }
 
@@ -314,7 +318,8 @@ export function createShareCard(ctx) {
         drawText(context, entry.meta.join(" · "), barX, y + 38, {
           size: 13,
           color: COLORS.muted,
-          maxWidth: 520,
+          // 现行子项要比“成本 · token”多带两个指数，放宽换行宽度（仍在分数列左侧）
+          maxWidth: 600,
         });
       }
     });
@@ -658,9 +663,14 @@ export function createShareCard(ctx) {
     if (board.dataset.reportDate) metaParts.push(board.dataset.reportDate);
     metaParts.push(t("share.board.total", { count: board.total }));
     metaParts.push(t("share.board.ranked", { count: board.rows.length }));
+    // 现行子项：榜单卡不加列，只在副标题里标注两个指数的口径
+    const indexActive =
+      typeof ctx.indexColumnsActive === "function" && ctx.indexColumnsActive();
+    if (indexActive) metaParts.push(t("share.board.indexNote"));
     drawText(context, metaParts.filter(Boolean).join(" · "), PADDING, 178, {
       size: 13.5,
       color: COLORS.muted,
+      maxWidth: RIGHT - PADDING,
     });
 
     drawRule(context, 196);

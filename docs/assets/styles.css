@@ -1314,6 +1314,69 @@ a.view-tab {
   color: var(--color-muted);
 }
 
+/* 性价比 / 性效比：数值等宽、右对齐，底色按指数的对数值加深
+   （--index-weight 由 app.js 写入 0~1，0.001~1 的区间映射到对数刻度） */
+.table-container td.index-cell {
+  font-family: var(--font-family-mono);
+  text-align: right;
+  white-space: nowrap;
+  background-color: rgba(31, 78, 121, 0.05);
+  background-color: rgba(31, 78, 121, calc(0.02 + 0.22 * var(--index-weight, 0)));
+}
+
+:root[data-theme="dark"] .table-container td.index-cell {
+  background-color: rgba(147, 184, 220, 0.05);
+  background-color: rgba(147, 184, 220, calc(0.03 + 0.2 * var(--index-weight, 0)));
+}
+
+.index-note-summary {
+  margin: 0;
+}
+
+.index-note-details {
+  margin-top: 6px;
+}
+
+.index-note-details summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--color-accent);
+  list-style: none;
+}
+
+.index-note-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.index-note-details summary::before {
+  content: "▸ ";
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.index-note-details[open] summary::before {
+  content: "▾ ";
+}
+
+.index-note-body {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-accent-soft);
+}
+
+.index-note-body p {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--color-muted);
+}
+
+.index-note-body p:last-child {
+  margin-bottom: 0;
+}
+
 .mobile-card-note {
   margin: 10px 2px 0;
   font-size: 12px;
