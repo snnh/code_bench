@@ -6,11 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261213-cost-index";
-import { createOverlay } from "./overlay.js?v=20261213-cost-index";
-import { createScoreDetail } from "./score-detail.js?v=20261213-cost-index";
-import { createModelCompare } from "./model-compare.js?v=20261213-cost-index";
-import { createShareCard } from "./share-card.js?v=20261213-cost-index";
+} from "./i18n.js?v=20261213-board-index";
+import { createOverlay } from "./overlay.js?v=20261213-board-index";
+import { createScoreDetail } from "./score-detail.js?v=20261213-board-index";
+import { createModelCompare } from "./model-compare.js?v=20261213-board-index";
+import { createShareCard } from "./share-card.js?v=20261213-board-index";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -1014,6 +1014,7 @@ const featureContext = {
   formatIndexValue,
   buildIndexFields,
   indexColumnsActive,
+  indexHeaders: () => [INDEX_PERF_HEADER, INDEX_EFF_HEADER],
   costBasisLabel: () =>
     state.costBasis === "sub"
       ? t("controls.costBasis.option.sub")

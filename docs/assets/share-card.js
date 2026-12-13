@@ -2,7 +2,7 @@
 // 卡片固定使用浅色「纸感」配色，便于直接贴到社交平台；数据分别来自
 // compare.collectItems（模型对比）与当前数据集（榜单，含搜索/国家筛选后的顺序）。
 
-import { createOverlayButton } from "./overlay.js?v=20261213-cost-index";
+import { createOverlayButton } from "./overlay.js?v=20261213-board-index";
 
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 675;
@@ -591,6 +591,18 @@ export function createShareCard(ctx) {
         index: tokenIndex,
         label: ctx.getHeaderLabel(state.headers[tokenIndex]),
         markBest: false,
+      });
+    }
+    // 现行子项：性价比 / 性效比与表格同口径入表（总榜与归档没有这两列）
+    if (typeof ctx.indexColumnsActive === "function" && ctx.indexColumnsActive()) {
+      (ctx.indexHeaders?.() || []).forEach((header) => {
+        const index = state.headers.indexOf(header);
+        if (index === -1) return;
+        columns.push({
+          index,
+          label: ctx.getHeaderLabel(header),
+          markBest: false,
+        });
       });
     }
 
