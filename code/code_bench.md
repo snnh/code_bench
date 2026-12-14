@@ -32,6 +32,7 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 | --- |
 | gpt-6.3-astra(max) |
 | gpt-6.3-astra(high) |
+| deepseek-flash-1214(max) |
 | deepseek-flash-1017(max) |
 | minimax-m4(max) |
 | hy4(high) |
@@ -59,6 +60,7 @@ debian13 x86-64 上使用 [openwebcode](https://github.com/snnh/openwebcode)
 * glm5.3订阅倍率约0.08(官方api文档说明)
 * glm5.3flash订阅倍率约0.26(官方api文档说明)
 * qwen订阅倍率约0.16(官方api文档说明)
+* gpt订阅倍率约0.044(官方订阅实测)
 * step订阅倍率约0.025(官方api文档说明)
 * mimo订阅倍率约0.81
 * hy4按照0.25x倍率进行推算
