@@ -178,8 +178,8 @@ const TRANSLATIONS = {
     "en-US": "How it is calculated",
   },
   "index.note.detail": {
-    "zh-CN": "含金量 f(x)：x≤40 取 0.9x；40<x≤70 取 36+2(x−40)；x>70 取 96+7.5·ln(1+(x−70)/5)。40 分以内是基础能力，按九折计入；40~70 是实力区间，每分权重翻倍；70 以上继续增值但增速放缓。\n性价比 = f(积分) ÷ 成本 ÷ 100。成本口径可在工具栏切换：API 价为官方/中转价格折算，订阅折算为套餐折算；无订阅价时按 API 价 0.4x 推定，数值前标 ≈。\n性效比 = f(积分) × 100 ÷ (输出token − 10k)。每个模型都有不可省略的基础输出 token，先扣除再衡量效率；输出 token ≤ 10k 显示 —。\n两个指数仅对 full_v3.2 / rust v3.3 / cowork 三个现行子项计算，数值不做归一，底色按对数刻度着色，缺测始终排在最后。",
-    "en-US": "Value curve f(x): 0.9x for x≤40; 36+2(x−40) for 40<x≤70; 96+7.5·ln(1+(x−70)/5) for x>70. Scores up to 40 are baseline, counted at 90%; 40-70 is the capability band with double weight per point; above 70 value keeps rising but decelerates.\nCost performance = f(score) ÷ cost ÷ 100. Switch the cost basis in the toolbar: API price is the list/relay price, subscription is the plan equivalent; when no subscription price exists, API price × 0.4 is assumed and marked with ≈.\nToken efficiency = f(score) × 100 ÷ (output tokens − 10k). Every run has an unavoidable baseline output, which is deducted first; output tokens ≤ 10k shows —.\nBoth indices are computed only for full_v3.2 / rust v3.3 / cowork, are not normalized, use a logarithmic background scale, and missing values always sort last.",
+    "zh-CN": "含金量 f(x)：x≤40 取 0.9x；40<x≤70 取 36+2(x−40)；x>70 取 96+7.5·ln(1+(x−70)/5)。40 分以内是基础能力，按九折计入；40~70 是实力区间，每分权重翻倍；70 以上继续增值但增速放缓。\n性价比 = f(积分) ÷ 成本 ÷ 100。成本口径可在工具栏切换：API 价为官方/中转价格折算，订阅折算为套餐折算；无订阅价时按 API 价 0.4x 推定，数值前标 ≈。\n性效比 = f(积分) × 100 ÷ (输出token − 10k)。每个模型都有不可省略的基础输出 token，先扣除再衡量效率；输出 token ≤ 10k 显示 —。\n两个指数仅对 code 明细（现行子项）计算，数值不做归一，底色按对数刻度着色，缺测始终排在最后。",
+    "en-US": "Value curve f(x): 0.9x for x≤40; 36+2(x−40) for 40<x≤70; 96+7.5·ln(1+(x−70)/5) for x>70. Scores up to 40 are baseline, counted at 90%; 40-70 is the capability band with double weight per point; above 70 value keeps rising but decelerates.\nCost performance = f(score) ÷ cost ÷ 100. Switch the cost basis in the toolbar: API price is the list/relay price, subscription is the plan equivalent; when no subscription price exists, API price × 0.4 is assumed and marked with ≈.\nToken efficiency = f(score) × 100 ÷ (output tokens − 10k). Every run has an unavoidable baseline output, which is deducted first; output tokens ≤ 10k shows —.\nBoth indices are computed only for the current sub-items, are not normalized, use a logarithmic background scale, and missing values always sort last.",
   },
   "controls.search.label": {
     "zh-CN": "搜索",
@@ -220,6 +220,10 @@ const TRANSLATIONS = {
   "placeholders.loadingTable": {
     "zh-CN": "正在加载表格...",
     "en-US": "Loading table...",
+  },
+  "placeholders.noScores": {
+    "zh-CN": "该子项暂无成绩，等待补充。",
+    "en-US": "No results yet for this sub-item.",
   },
   "placeholders.selectDataset": {
     "zh-CN": "请选择数据集开始浏览。",
@@ -337,6 +341,10 @@ const TRANSLATIONS = {
   "dataset.title.rust": {
     "zh-CN": "rust",
     "en-US": "Rust",
+  },
+  "dataset.title.frontendV1": {
+    "zh-CN": "frontend v1",
+    "en-US": "frontend v1",
   },
   "dataset.title.cowork": {
     "zh-CN": "cowork",

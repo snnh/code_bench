@@ -48,7 +48,7 @@ SYNC_CONFIG = {
             ],
             "tip": "本页为 code_bench v1.5 总说明与实时排行；现行子项明细见 "
                    "<a href=\"full-v3-2.html\">full_v3.2</a> / <a href=\"rust-v3-3.html\">rust v3.3</a> / "
-                   "<a href=\"cowork.html\">cowork</a>，历史月榜见 "
+                   "<a href=\"cowork.html\">cowork</a> / <a href=\"frontend-v1.html\">frontend v1</a>，历史月榜见 "
                    "<a href=\"monthly-2026-11.html\">2026-11</a>、<a href=\"monthly-2026-10.html\">2026-10</a>、<a href=\"monthly-2026-09.html\">2026-09</a>，"
                    "已归档子项（core / server / web v2 等）见<a href=\"archive.html\">归档</a>；榜单数据可在"
                    "<a href=\"./\">榜单查询</a> 中交互查看。",
@@ -135,6 +135,30 @@ SYNC_CONFIG = {
         },
         "expected_headers": {
             "docs/data/code_bench/v1.5-cowork.csv": [
+                "模型", "积分", "成本(折算API价格)", "订阅折算", "输出token", "缓存", "接入方式", "备注",
+            ],
+        },
+    },
+    "code/frontend-v1.md": {
+        "doc_page": "docs/frontend-v1.html",
+        "page": {
+            "title": "code_bench 明细｜frontend v1",
+            "h1": "code_bench · frontend v1",
+            "subtitle": "高阶题 · frontend v1（满分 100）",
+            "description": "code_bench frontend v1 子项题目与榜单。",
+            "nav": [
+                {"href": "./", "label": "榜单"},
+                {"href": "bench.html", "label": "说明", "active": True},
+                {"href": "ocr_bench.html", "label": "OCR 说明"},
+                {"href": "archive.html", "label": "归档"},
+            ],
+            "tip": "本页为 frontend v1 子项明细；实时总榜见<a href=\"./\">榜单查询</a>，总说明见<a href=\"bench.html\">说明</a>。",
+        },
+        "csvs": {
+            ("榜单", None): "docs/data/code_bench/v1.5-frontend-v1.csv",
+        },
+        "expected_headers": {
+            "docs/data/code_bench/v1.5-frontend-v1.csv": [
                 "模型", "积分", "成本(折算API价格)", "订阅折算", "输出token", "缓存", "接入方式", "备注",
             ],
         },

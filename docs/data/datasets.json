@@ -10,7 +10,8 @@
       "matrixColumns": [
         "full_v3.2",
         "rust v3.3",
-        "cowork"
+        "cowork",
+        "frontend v1"
       ],
       "matrixOnlyScored": true,
       "disclaimerKey": "dataset.disclaimer.codeTotal",
@@ -149,6 +150,17 @@
       "fullScore": 100,
       "order": 5,
       "page": "cowork.html"
+    },
+    {
+      "category": "code_detail",
+      "reportDate": "v1.5",
+      "tableIndex": 7,
+      "title": "frontend v1",
+      "csv": "data/code_bench/v1.5-frontend-v1.csv",
+      "tier": "advanced",
+      "fullScore": 100,
+      "order": 6,
+      "page": "frontend-v1.html"
     },
     {
       "category": "code_archive",

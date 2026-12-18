@@ -6,11 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261213-board-index";
-import { createOverlay } from "./overlay.js?v=20261213-board-index";
-import { createScoreDetail } from "./score-detail.js?v=20261213-board-index";
-import { createModelCompare } from "./model-compare.js?v=20261213-board-index";
-import { createShareCard } from "./share-card.js?v=20261213-board-index";
+} from "./i18n.js?v=20261214-frontend-v1";
+import { createOverlay } from "./overlay.js?v=20261214-frontend-v1";
+import { createScoreDetail } from "./score-detail.js?v=20261214-frontend-v1";
+import { createModelCompare } from "./model-compare.js?v=20261214-frontend-v1";
+import { createShareCard } from "./share-card.js?v=20261214-frontend-v1";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -31,6 +31,7 @@ const DATASET_TITLE_KEYS = {
   "rust v3": "dataset.title.rustV3",
   "rust v3.3": "dataset.title.rustV33",
   cowork: "dataset.title.cowork",
+  "frontend v1": "dataset.title.frontendV1",
   "历史模型": "dataset.title.history",
   "短提示榜": "dataset.title.shortPrompt",
   "官方推荐提示词榜": "dataset.title.officialPrompt",
@@ -3777,6 +3778,11 @@ function renderTable() {
     return;
   }
 
+  // 整表没数据（如刚建好、尚未补成绩的子项）与“筛选后为空”要区分提示
+  if (!state.rows.length) {
+    showPlaceholder(t("placeholders.noScores"));
+    return;
+  }
   if (!state.filteredRows.length) {
     showPlaceholder(t("placeholders.noMatches"));
     return;
