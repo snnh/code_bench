@@ -9,11 +9,11 @@
 | 高阶题 · full_v3.2 | 100 | 3大+1小模块，开发一个coding agent |
 | 高阶题 · rust v3.3 | 100  | 一个rust后端加sqlite加静态前端(rust为绝对主要)    |
 | 高阶题 · cowork | 100 | 辅助教师办公 |
-| 高阶题 · frontend v1 | 100 | 根据后端开发前端 |
+| 高阶题 · frontend v1beta | 100 | 根据后端开发前端 |
 
 基础题 `core` / `server` / `web v2`（满分各 30）自 2026-12 起移入归档，不再计入实时月榜；归档成绩保留在[归档页](archive.html)，也可在榜单查询的「归档」类别中按数据集查看。
 
-* 子项明细：[full_v3.2](full-v3-2.html) · [rust v3.3](rust-v3-3.html) · [cowork](cowork.html) · [frontend v1](frontend-v1.html)
+* 子项明细：[full_v3.2](full-v3-2.html) · [rust v3.3](rust-v3-3.html) · [cowork](cowork.html) · [frontend v1beta](frontend-v1beta.html)
 * 历史月榜：[2026-11](monthly-2026-11.html) · [2026-10](monthly-2026-10.html) · [2026-09](monthly-2026-09.html)
 * 已归档：基础题 core / server / web v2（旧版）、高阶题 full_v2、rust v1 / v2.1、旧版 web（见[归档页](archive.html)，或榜单查询的「归档」类别）
 

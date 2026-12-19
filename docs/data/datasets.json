@@ -11,7 +11,7 @@
         "full_v3.2",
         "rust v3.3",
         "cowork",
-        "frontend v1"
+        "frontend v1beta"
       ],
       "matrixOnlyScored": true,
       "disclaimerKey": "dataset.disclaimer.codeTotal",
@@ -155,12 +155,12 @@
       "category": "code_detail",
       "reportDate": "v1.5",
       "tableIndex": 7,
-      "title": "frontend v1",
-      "csv": "data/code_bench/v1.5-frontend-v1.csv",
+      "title": "frontend v1beta",
+      "csv": "data/code_bench/v1.5-frontend-v1beta.csv",
       "tier": "advanced",
       "fullScore": 100,
       "order": 6,
-      "page": "frontend-v1.html"
+      "page": "frontend-v1beta.html"
     },
     {
       "category": "code_archive",
