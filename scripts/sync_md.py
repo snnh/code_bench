@@ -48,7 +48,7 @@ SYNC_CONFIG = {
             ],
             "tip": "本页为 code_bench v1.5 总说明与实时排行；现行子项明细见 "
                    "<a href=\"full-v3-2.html\">full_v3.2</a> / <a href=\"rust-v3-3.html\">rust v3.3</a> / "
-                   "<a href=\"cowork.html\">cowork</a> / <a href=\"frontend-v1beta.html\">frontend v1beta</a>，历史月榜见 "
+                   "<a href=\"cowork.html\">cowork</a> / <a href=\"frontend-v2beta.html\">frontend v2beta</a>，历史月榜见 "
                    "<a href=\"monthly-2026-11.html\">2026-11</a>、<a href=\"monthly-2026-10.html\">2026-10</a>、<a href=\"monthly-2026-09.html\">2026-09</a>，"
                    "已归档子项（core / server / web v2 等）见<a href=\"archive.html\">归档</a>；榜单数据可在"
                    "<a href=\"./\">榜单查询</a> 中交互查看。",
@@ -139,26 +139,26 @@ SYNC_CONFIG = {
             ],
         },
     },
-    "code/frontend-v1beta.md": {
-        "doc_page": "docs/frontend-v1beta.html",
+    "code/frontend-v2beta.md": {
+        "doc_page": "docs/frontend-v2beta.html",
         "page": {
-            "title": "code_bench 明细｜frontend v1beta",
-            "h1": "code_bench · frontend v1beta",
-            "subtitle": "高阶题 · frontend v1beta（满分 100）",
-            "description": "code_bench frontend v1beta 子项题目与榜单。",
+            "title": "code_bench 明细｜frontend v2beta",
+            "h1": "code_bench · frontend v2beta",
+            "subtitle": "高阶题 · frontend v2beta（满分 100）",
+            "description": "code_bench frontend v2beta 子项题目与榜单。",
             "nav": [
                 {"href": "./", "label": "榜单"},
                 {"href": "bench.html", "label": "说明", "active": True},
                 {"href": "ocr_bench.html", "label": "OCR 说明"},
                 {"href": "archive.html", "label": "归档"},
             ],
-            "tip": "本页为 frontend v1beta 子项明细；实时总榜见<a href=\"./\">榜单查询</a>，总说明见<a href=\"bench.html\">说明</a>。",
+            "tip": "本页为 frontend v2beta 子项明细；实时总榜见<a href=\"./\">榜单查询</a>，总说明见<a href=\"bench.html\">说明</a>。",
         },
         "csvs": {
-            ("榜单", None): "docs/data/code_bench/v1.5-frontend-v1beta.csv",
+            ("榜单", None): "docs/data/code_bench/v1.5-frontend-v2beta.csv",
         },
         "expected_headers": {
-            "docs/data/code_bench/v1.5-frontend-v1beta.csv": [
+            "docs/data/code_bench/v1.5-frontend-v2beta.csv": [
                 "模型", "积分", "成本(折算API价格)", "订阅折算", "输出token", "缓存", "接入方式", "备注",
             ],
         },

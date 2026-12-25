@@ -2,7 +2,7 @@
 // 卡片固定使用浅色「纸感」配色，便于直接贴到社交平台；数据分别来自
 // compare.collectItems（模型对比）与当前数据集（榜单，含搜索/国家筛选后的顺序）。
 
-import { createOverlayButton } from "./overlay.js?v=20261218-frontend-v1beta";
+import { createOverlayButton } from "./overlay.js?v=20261219-frontend-v2beta";
 
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 675;

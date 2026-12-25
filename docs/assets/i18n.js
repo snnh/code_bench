@@ -342,9 +342,9 @@ const TRANSLATIONS = {
     "zh-CN": "rust",
     "en-US": "Rust",
   },
-  "dataset.title.frontendV1Beta": {
-    "zh-CN": "frontend v1beta",
-    "en-US": "frontend v1beta",
+  "dataset.title.frontendV2Beta": {
+    "zh-CN": "frontend v2beta",
+    "en-US": "frontend v2beta",
   },
   "dataset.title.cowork": {
     "zh-CN": "cowork",

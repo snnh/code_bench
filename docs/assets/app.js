@@ -6,11 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261218-frontend-v1beta";
-import { createOverlay } from "./overlay.js?v=20261218-frontend-v1beta";
-import { createScoreDetail } from "./score-detail.js?v=20261218-frontend-v1beta";
-import { createModelCompare } from "./model-compare.js?v=20261218-frontend-v1beta";
-import { createShareCard } from "./share-card.js?v=20261218-frontend-v1beta";
+} from "./i18n.js?v=20261219-frontend-v2beta";
+import { createOverlay } from "./overlay.js?v=20261219-frontend-v2beta";
+import { createScoreDetail } from "./score-detail.js?v=20261219-frontend-v2beta";
+import { createModelCompare } from "./model-compare.js?v=20261219-frontend-v2beta";
+import { createShareCard } from "./share-card.js?v=20261219-frontend-v2beta";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -31,7 +31,7 @@ const DATASET_TITLE_KEYS = {
   "rust v3": "dataset.title.rustV3",
   "rust v3.3": "dataset.title.rustV33",
   cowork: "dataset.title.cowork",
-  "frontend v1beta": "dataset.title.frontendV1Beta",
+  "frontend v2beta": "dataset.title.frontendV2Beta",
   "历史模型": "dataset.title.history",
   "短提示榜": "dataset.title.shortPrompt",
   "官方推荐提示词榜": "dataset.title.officialPrompt",

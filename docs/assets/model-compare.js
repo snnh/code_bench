@@ -2,7 +2,7 @@
 // 面板包含「各子项得分」（总榜跨子项；当前为矩阵时取矩阵实际列）与「当前数据集」两张表，
 // 以及一张按子项分组的百分制条形图。
 
-import { createOverlayButton } from "./overlay.js?v=20261218-frontend-v1beta";
+import { createOverlayButton } from "./overlay.js?v=20261219-frontend-v2beta";
 
 const MAX_MODELS = 4;
 const MODEL_HEADER_CANDIDATES = ["模型", "Model", "方案", "最佳方案"];
